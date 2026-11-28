@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "Job Log Dashboard",
+  "short_name": "Job Log",
+  "description": "Dashboard laporan dan perhitungan pekerjaan cetak.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,2057 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10141c">
+<meta name="description" content="Dashboard untuk melihat dan menghitung Job Log pekerjaan cetak.">
+
+<title>Job Log Dashboard</title>
+
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #10141c;
+  --panel: #181e29;
+  --panel2: #202837;
+  --panel3: #252f40;
+  --border: #2b3546;
+  --text: #edf1f7;
+  --muted: #929daf;
+  --accent: #829bff;
+  --accent-hover: #9aafff;
+  --accent-soft: rgba(130, 155, 255, .12);
+  --green: #55c9a0;
+  --red: #ef8585;
+  --shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top left, rgba(91, 112, 170, .09), transparent 40%),
+    var(--bg);
+  color: var(--text);
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open { overflow: hidden; }
+
+button, input { font: inherit; }
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(1450px, 100%);
+  margin: auto;
+  padding: 28px;
+}
+
+/* Header */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 28px;
+  animation: fadeDown .55s ease both;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand span { color: var(--accent); }
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.file-info {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  padding: 7px 9px 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  animation: fadeIn .25s ease both;
+}
+
+.file-info.show { display: inline-flex; }
+
+.file-name {
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.remove-file-btn {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 19px;
+  line-height: 1;
+  transition: .2s ease;
+}
+
+.remove-file-btn:hover {
+  color: var(--red);
+  background: rgba(239, 133, 133, .12);
+}
+
+/* Buttons */
+
+.primary-btn,
+.secondary-btn {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 16px;
+  color: white;
+  background: var(--accent);
+  font-weight: 600;
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 5px 18px rgba(130, 155, 255, .2);
+  transform: translateY(-1px);
+}
+
+.secondary-btn {
+  background: var(--panel2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.secondary-btn:hover {
+  background: var(--panel3);
+  border-color: #46536a;
+  transform: translateY(-1px);
+}
+
+.primary-btn:active,
+.secondary-btn:active {
+  transform: scale(.97);
+}
+
+input[type=file] { display: none; }
+
+.dashboard { display: block; }
+
+/* Summary */
+
+.sticky-summary {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(16, 20, 28, .92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 8px 0 12px;
+  margin-bottom: 10px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stats.has-blank {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Kartu statistik tanpa bayangan */
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #1b2330, #171d27);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 17px 20px;
+  box-shadow: none;
+  transition:
+    transform .25s ease,
+    border-color .25s ease;
+  animation: cardAppear .45s ease both;
+}
+
+.stat-card:nth-child(2) { animation-delay: .06s; }
+.stat-card:nth-child(3) { animation-delay: .12s; }
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #465574;
+  box-shadow: none;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  right: -35px;
+  top: -45px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 8px;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panel and filters */
+
+.panel {
+  background: rgba(24, 30, 41, .92);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 18px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
+  animation: fadeUp .5s ease both;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(130px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.field label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 7px;
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--text);
+  color-scheme: dark;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.field input:hover { border-color: #46536a; }
+
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(130, 155, 255, .1);
+  outline: none;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.filter-actions button {
+  width: 155px;
+  min-height: 41px;
+  padding: 10px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Search and export */
+
+.search-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 12px;
+  animation: fadeUp .5s .08s ease both;
+}
+
+.search-row input {
+  width: min(350px, 100%);
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.search-row input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(130, 155, 255, .1);
+  outline: none;
+}
+
+.search-row input::placeholder { color: #788397; }
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Table */
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  animation: fadeUp .5s .12s ease both;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 800px;
+}
+
+th, td {
+  padding: 13px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  background: #1b2330;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+td { background: var(--panel); }
+
+tbody tr {
+  transition: background .2s ease;
+  animation: rowAppear .25s ease both;
+}
+
+tbody tr:hover td { background: #202a39; }
+tbody tr:last-child td { border-bottom: 0; }
+
+td.job-name {
+  max-width: 430px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+tr.excluded td {
+  color: #737d8e;
+  text-decoration: line-through;
+  opacity: .65;
+}
+
+tr.excluded td.action-cell {
+  text-decoration: none;
+  opacity: 1;
+}
+
+.action-cell {
+  text-align: center;
+  width: 75px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--muted);
+  border-radius: 8px;
+  transition: .2s ease;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.icon-btn.restore {
+  color: var(--green);
+  border-color: #28634f;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+th.sortable:hover,
+th.sortable.active { color: var(--text); }
+
+th.sortable .sort-arrow {
+  margin-left: 5px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.table-info {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+.job-name-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s ease;
+}
+
+.job-name-button:hover { color: var(--accent); }
+
+.empty-row {
+  text-align: center;
+  color: var(--muted);
+  padding: 35px 15px;
+  white-space: normal;
+  font-size: 13px;
+}
+
+/* Modal dan blur background */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(5, 8, 14, .55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-box {
+  width: min(440px, 100%);
+  padding: 22px;
+  background: #1a2230;
+  border: 1px solid #354158;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(20px) scale(.96);
+  transition:
+    opacity .3s ease,
+    transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.modal-overlay.show .modal-box {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.modal-overlay.closing .modal-box {
+  opacity: 0;
+  transform: translateY(12px) scale(.97);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 19px;
+  transition: .2s ease;
+}
+
+.modal-close:hover {
+  color: var(--red);
+  border-color: rgba(239, 133, 133, .5);
+  background: rgba(239, 133, 133, .1);
+  transform: rotate(90deg);
+}
+
+.detail-name {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.detail-item {
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  border-radius: 10px;
+  animation: cardAppear .3s ease both;
+}
+
+.detail-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.detail-value {
+  font-size: 19px;
+  font-weight: 700;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+#detailBlankItem { border-color: #3a4a70; }
+
+/* Import popup */
+
+.import-modal-box { width: min(400px, 100%); }
+.import-modal-box .modal-header { margin-bottom: 12px; }
+
+.import-drop-area {
+  text-align: center;
+  padding: 25px 15px;
+  border: 1px dashed #53617c;
+  border-radius: 12px;
+  background: #202a39;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.import-drop-area.dragover {
+  border-color: var(--accent);
+  background: #29364c;
+  transform: scale(1.01);
+}
+
+.upload-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 28px;
+}
+
+.import-drop-area h2 {
+  margin: 0 0 15px;
+  font-size: 16px;
+}
+
+.import-hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 12px 0 0;
+}
+
+#uploadMessage {
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.import-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* Loading overlay */
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(7, 10, 16, .72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+
+.loading-overlay.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.loading-box {
+  width: min(260px, 100%);
+  padding: 28px 22px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  transform: translateY(12px) scale(.97);
+  transition: transform .25s ease;
+}
+
+.loading-overlay.show .loading-box {
+  transform: translateY(0) scale(1);
+}
+
+.spinner {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 16px;
+  border: 3px solid #354158;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+.loading-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.loading-description {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+/* Print frame */
+
+#printFrame {
+  position: fixed;
+  width: 0;
+  height: 0;
+  right: 0;
+  bottom: 0;
+  border: 0;
+}
+
+/* Animations */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardAppear {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes rowAppear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+
+@media(max-width: 750px) {
+  .container { padding: 16px; }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .file-info { max-width: 100%; }
+
+  .file-name { max-width: min(230px, 55vw); }
+
+  .stats { gap: 9px; }
+
+  .stats.has-blank {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-card { padding: 14px; }
+
+  .stat-value { font-size: 24px; }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-actions { justify-content: center; }
+
+  .filter-actions button {
+    width: 155px;
+    flex: 0 0 155px;
+  }
+
+  .search-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-row input { width: 100%; }
+
+  .export-actions { width: 100%; }
+
+  .export-actions button { flex: 1; }
+}
+
+@media(max-width: 420px) {
+  .stats.has-blank {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stats.has-blank .stat-card { padding: 12px 8px; }
+
+  .stats.has-blank .stat-label { font-size: 10px; }
+
+  .stats.has-blank .stat-value { font-size: 19px; }
+
+  .modal-box { padding: 18px; }
+}
+
+@media(max-width: 380px) {
+  .filters { grid-template-columns: 1fr; }
+
+  .filter-actions button {
+    width: 140px;
+    flex-basis: 140px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media print {
+  .no-print,
+  .modal-overlay,
+  .loading-overlay {
+    display: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <div class="brand">JOB <span>LOG</span></div>
+      <div class="subtitle">Dashboard laporan pekerjaan mesin</div>
+    </div>
+
+    <div class="header-actions no-print">
+      <div class="file-info" id="fileInfo">
+        <span class="file-name" id="fileName"></span>
+        <button
+          type="button"
+          class="remove-file-btn"
+          id="removeFileBtn"
+          title="Hapus file CSV dan data"
+          aria-label="Hapus file CSV"
+          onclick="removeCSV()">
+          ×
+        </button>
+      </div>
+
+      <button
+        class="secondary-btn"
+        id="installBtn"
+        style="display:none"
+        onclick="installPWA()">
+        Install App
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard" id="dashboard">
+    <div class="sticky-summary">
+      <section class="stats" id="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Job</div>
+          <div class="stat-value" id="totalJob">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Total Klik</div>
+          <div class="stat-value" id="totalKlik">0</div>
+        </div>
+
+        <div class="stat-card" id="totalBlankCard" style="display:none">
+          <div class="stat-label">Total Blank Page</div>
+          <div class="stat-value" id="totalBlank">0</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel filters-panel">
+      <div class="filters">
+        <div class="field">
+          <label for="startDate">Tanggal Mulai</label>
+          <input type="date" id="startDate">
+        </div>
+
+        <div class="field">
+          <label for="startTime">Jam Mulai</label>
+          <input type="time" id="startTime" value="00:00">
+        </div>
+
+        <div class="field">
+          <label for="endDate">Tanggal Akhir</label>
+          <input type="date" id="endDate">
+        </div>
+
+        <div class="field">
+          <label for="endTime">Jam Akhir</label>
+          <input type="time" id="endTime" value="23:59">
+        </div>
+      </div>
+
+      <div class="filter-actions no-print">
+        <button class="primary-btn" onclick="applyFilters()">Terapkan Filter</button>
+        <button class="secondary-btn" onclick="resetFilters()">Reset Filter</button>
+      </div>
+    </section>
+
+    <div class="search-row no-print">
+      <input type="search" id="searchInput" placeholder="Cari nama job...">
+
+      <div class="export-actions">
+        <button class="secondary-btn" type="button" onclick="importCSV()">Import CSV</button>
+        <button class="secondary-btn" type="button" onclick="printPDF()">Export PDF</button>
+      </div>
+    </div>
+
+    <div class="table-info" id="tableInfo">
+      Silakan import file CSV untuk menampilkan data.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th class="sortable" data-sort="date">Waktu Cetak <span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="jobName">Nama Job <span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="copy">Copy <span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="page">Page <span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="click">Klik <span class="sort-arrow"></span></th>
+            <th id="blankHeader" style="display:none">Blank Page</th>
+            <th class="action-cell no-print">Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="jobBody">
+          <tr>
+            <td colspan="7" class="empty-row">Belum ada data. Silakan import file CSV.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Popup Import CSV -->
+<div class="modal-overlay" id="importModal" onclick="closeImportOutside(event)">
+  <div class="modal-box import-modal-box">
+    <div class="modal-header">
+      <h3>Import Job Log</h3>
+      <button class="modal-close" onclick="closeImport()">×</button>
+    </div>
+
+    <div class="import-drop-area" id="dropArea">
+      <div class="upload-icon">↥</div>
+      <h2>Pilih file CSV</h2>
+
+      <label for="csvFile" class="primary-btn" style="display:inline-block;cursor:pointer">
+        Pilih File
+      </label>
+
+      <input type="file" id="csvFile" accept=".csv,text/csv">
+
+      <p class="import-hint">Atau tarik file ke area ini</p>
+      <div id="uploadMessage"></div>
+    </div>
+
+    <div class="import-footer">
+      <button class="secondary-btn" type="button" onclick="closeImport()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Detail -->
+<div class="modal-overlay" id="detailModal" onclick="closeDetailOutside(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Detail Pekerjaan</h3>
+      <button class="modal-close" onclick="closeDetail()">×</button>
+    </div>
+
+    <div class="detail-name" id="detailName"></div>
+
+    <div class="detail-grid" id="detailGrid">
+      <div class="detail-item">
+        <div class="detail-label">Copy</div>
+        <div class="detail-value" id="detailCopy">0</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Page</div>
+        <div class="detail-value" id="detailPage">0</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Klik</div>
+        <div class="detail-value" id="detailClick">0</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Jenis Cetak</div>
+        <div class="detail-value" id="detailSided">-</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div class="loading-title" id="loadingTitle">Memproses file...</div>
+    <div class="loading-description" id="loadingDescription">Mohon tunggu sebentar.</div>
+  </div>
+</div>
+
+<iframe id="printFrame" title="Cetak PDF"></iframe>
+
+<script>
+let allJobs = [];
+let filteredJobs = [];
+
+let sortKey = 'date';
+let sortDirection = 1;
+let currentFileName = '';
+let isReadingCSV = false;
+
+const $ = id => document.getElementById(id);
+
+const eyeOffIcon = `
+<svg viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="1.8"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 3l18 18"/>
+<path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+<path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 4.5 10 7-.4 1-1.2 2.2-2.4 3.3"/>
+<path d="M6.2 6.2C3.9 7.7 2.5 10 2 12c1 2.5 5 7 10 7 1.2 0 2.3-.2 3.3-.7"/>
+</svg>`;
+
+const eyeIcon = `
+<svg viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="1.8"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>`;
+
+
+/* Loading */
+
+function showLoading(title = 'Memproses file...', description = 'Mohon tunggu sebentar.') {
+  $('loadingTitle').textContent = title;
+  $('loadingDescription').textContent = description;
+  $('loadingOverlay').classList.add('show');
+  document.body.classList.add('modal-open');
+}
+
+function hideLoading() {
+  $('loadingOverlay').classList.remove('show');
+
+  if (
+    !$('importModal').classList.contains('show') &&
+    !$('detailModal').classList.contains('show')
+  ) {
+    document.body.classList.remove('modal-open');
+  }
+}
+
+
+/* Reset pengurutan tabel */
+
+function resetSorting() {
+  sortKey = 'date';
+  sortDirection = 1;
+  updateSortIndicators();
+}
+
+
+/* Popup */
+
+function openModal(id) {
+  $(id).classList.remove('closing');
+  $(id).classList.add('show');
+  document.body.classList.add('modal-open');
+}
+
+function closeModal(id) {
+  const modal = $(id);
+
+  if (!modal.classList.contains('show')) return;
+
+  modal.classList.add('closing');
+  modal.classList.remove('show');
+
+  setTimeout(() => {
+    modal.classList.remove('closing');
+
+    if (
+      !$('importModal').classList.contains('show') &&
+      !$('detailModal').classList.contains('show') &&
+      !$('loadingOverlay').classList.contains('show')
+    ) {
+      document.body.classList.remove('modal-open');
+    }
+  }, 280);
+}
+
+function importCSV() {
+  if (isReadingCSV) return;
+
+  $('csvFile').value = '';
+  $('uploadMessage').textContent = '';
+  openModal('importModal');
+}
+
+function closeImport() {
+  closeModal('importModal');
+}
+
+function closeImportOutside(event) {
+  if (event.target.id === 'importModal') closeImport();
+}
+
+
+/* Upload CSV */
+
+$('csvFile').addEventListener('change', e => {
+  if (e.target.files[0]) readCSV(e.target.files[0]);
+});
+
+
+/* Drag and drop */
+
+$('dropArea').addEventListener('dragover', e => {
+  e.preventDefault();
+  $('dropArea').classList.add('dragover');
+});
+
+$('dropArea').addEventListener('dragleave', e => {
+  if (!$('dropArea').contains(e.relatedTarget)) {
+    $('dropArea').classList.remove('dragover');
+  }
+});
+
+$('dropArea').addEventListener('drop', e => {
+  e.preventDefault();
+  $('dropArea').classList.remove('dragover');
+
+  const file = e.dataTransfer.files[0];
+
+  if (file && file.name.toLowerCase().endsWith('.csv')) {
+    readCSV(file);
+  } else {
+    $('uploadMessage').textContent = 'File harus berformat CSV.';
+  }
+});
+
+
+/* Sorting tabel */
+
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.sort;
+
+    if (sortKey === key) {
+      sortDirection *= -1;
+    } else {
+      sortKey = key;
+      sortDirection = 1;
+    }
+
+    updateSortIndicators();
+    renderTable();
+  });
+});
+
+function updateSortIndicators() {
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    const arrow = th.querySelector('.sort-arrow');
+    const active = th.dataset.sort === sortKey;
+
+    th.classList.toggle('active', active);
+    arrow.textContent = active
+      ? (sortDirection === 1 ? '↑' : '↓')
+      : '';
+  });
+}
+
+
+/* CSV parser */
+
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+
+  const firstLine = text.split(/\r?\n/)[0] || '';
+  const delimiters = [',', ';', '\t'];
+
+  const delimiter = delimiters.sort((a, b) =>
+    firstLine.split(b).length - firstLine.split(a).length
+  )[0];
+
+  const rows = [];
+  let row = [];
+  let value = '';
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+
+    if (c === '"') {
+      if (quoted && text[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (c === delimiter && !quoted) {
+      row.push(value);
+      value = '';
+    } else if ((c === '\n' || c === '\r') && !quoted) {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+
+      row.push(value);
+
+      if (row.some(v => v.trim() !== '')) rows.push(row);
+
+      row = [];
+      value = '';
+    } else {
+      value += c;
+    }
+  }
+
+  row.push(value);
+
+  if (row.some(v => v.trim() !== '')) rows.push(row);
+
+  return rows;
+}
+
+function numberValue(value) {
+  const n = Number(String(value ?? '').replace(/,/g, '').trim());
+  return Number.isFinite(n) ? n : 0;
+}
+
+
+/* Parse tanggal CSV */
+
+function parseDate(value) {
+  if (!value) return null;
+
+  const s = String(value).trim();
+
+  const m = s.match(
+    /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i
+  );
+
+  if (m) {
+    let hour = Number(m[4] || 0);
+    const minute = Number(m[5] || 0);
+    const second = Number(m[6] || 0);
+    const ampm = (m[7] || '').toUpperCase();
+
+    if (ampm === 'PM' && hour < 12) hour += 12;
+    if (ampm === 'AM' && hour === 12) hour = 0;
+
+    return new Date(
+      Number(m[3]),
+      Number(m[1]) - 1,
+      Number(m[2]),
+      hour,
+      minute,
+      second
+    );
+  }
+
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+
+/* Membaca CSV */
+
+function readCSV(file) {
+  if (isReadingCSV) return;
+
+  if (!file || !file.name.toLowerCase().endsWith('.csv')) {
+    $('uploadMessage').textContent = 'File harus berformat CSV.';
+    return;
+  }
+
+  isReadingCSV = true;
+  $('uploadMessage').textContent = '';
+
+  showLoading(
+    'Memproses CSV...',
+    'Sedang membaca dan menghitung data pekerjaan.'
+  );
+
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    try {
+      const rows = parseCSV(e.target.result);
+
+      if (rows.length < 2) {
+        throw new Error('Data CSV kosong.');
+      }
+
+      const headers = rows[0].map(h =>
+        h.trim().replace(/^\uFEFF/, '')
+      );
+
+      const index = name =>
+        headers.findIndex(h =>
+          h.toLowerCase() === name.toLowerCase()
+        );
+
+      const required = [
+        'Job Name',
+        'Copies',
+        'Input Pages',
+        'Printed Color Pages',
+        'Printed Black & White Pages',
+        'Printed Blank Pages',
+        '2 Sided'
+      ];
+
+      const missing = required.filter(name => index(name) < 0);
+
+      if (missing.length) {
+        throw new Error('Kolom tidak ditemukan: ' + missing.join(', '));
+      }
+
+      const get = (row, name) => {
+        const i = index(name);
+        return i < 0 ? '' : row[i] ?? '';
+      };
+
+      const newJobs = rows.slice(1).map((row, i) => {
+        const color = numberValue(get(row, 'Printed Color Pages'));
+        const bw = numberValue(get(row, 'Printed Black & White Pages'));
+        const blank = numberValue(get(row, 'Printed Blank Pages'));
+
+        const printedDate = get(row, 'Printed');
+        const recordedDate = get(row, 'Recorded Date/Time');
+
+        const printedDateParsed = parseDate(printedDate);
+        const recordedDateParsed = parseDate(recordedDate);
+
+        return {
+          id: i,
+          printedDate: printedDateParsed,
+          date: printedDateParsed || recordedDateParsed,
+          dateText: printedDate || recordedDate,
+          jobName: get(row, 'Job Name').trim(),
+          status: get(row, 'Status').trim(),
+          copy: numberValue(get(row, 'Copies')),
+          page: numberValue(get(row, 'Input Pages')),
+          click: color + bw,
+          blank: blank,
+          sided: get(row, '2 Sided').trim(),
+          excluded: false
+        };
+      }).filter(job =>
+        job.jobName !== '' &&
+        (job.click > 0 || job.blank > 0)
+      );
+
+      if (!newJobs.length) {
+        throw new Error('Tidak ditemukan data pekerjaan tercetak.');
+      }
+
+      allJobs = newJobs;
+      currentFileName = file.name;
+
+      $('searchInput').value = '';
+      $('startTime').value = '00:00';
+      $('endTime').value = '23:59';
+
+      resetSorting();
+
+      allJobs.forEach(job => {
+        job.excluded = false;
+      });
+
+      $('fileName').textContent = currentFileName;
+      $('fileName').title = currentFileName;
+      $('fileInfo').classList.add('show');
+
+      setDefaultDateRange();
+      applyFilters();
+
+      closeDetail();
+      closeImport();
+
+    } catch (err) {
+      $('uploadMessage').textContent = err.message;
+      alert(err.message);
+    } finally {
+      isReadingCSV = false;
+      hideLoading();
+    }
+  };
+
+  reader.onerror = () => {
+    isReadingCSV = false;
+    hideLoading();
+
+    $('uploadMessage').textContent = 'Gagal membaca file.';
+    alert('Gagal membaca file CSV.');
+  };
+
+  reader.readAsText(file);
+}
+
+
+/* Hapus file CSV dan data */
+
+function removeCSV() {
+  if (!allJobs.length) return;
+
+  const confirmed = confirm(
+    'Hapus file CSV dan seluruh data yang sedang ditampilkan?'
+  );
+
+  if (!confirmed) return;
+
+  allJobs = [];
+  filteredJobs = [];
+  currentFileName = '';
+
+  $('csvFile').value = '';
+  $('searchInput').value = '';
+
+  $('startDate').value = '';
+  $('endDate').value = '';
+  $('startTime').value = '00:00';
+  $('endTime').value = '23:59';
+
+  $('fileName').textContent = '';
+  $('fileName').title = '';
+  $('fileInfo').classList.remove('show');
+
+  resetSorting();
+  renderTable();
+  closeDetail();
+}
+
+
+/* Filter tanggal */
+
+function formatDateInput(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function setDefaultDateRange() {
+  const dates = allJobs
+    .map(j => j.date)
+    .filter(Boolean)
+    .sort((a, b) => a - b);
+
+  if (!dates.length) {
+    $('startDate').value = '';
+    $('endDate').value = '';
+    return;
+  }
+
+  $('startDate').value = formatDateInput(dates[0]);
+  $('endDate').value = formatDateInput(dates[dates.length - 1]);
+
+  $('startTime').value = '00:00';
+  $('endTime').value = '23:59';
+}
+
+function getDateTimeInput(date, time, end = false) {
+  if (!date) return null;
+
+  const [y, m, d] = date.split('-').map(Number);
+  const [h, min] = (time || (end ? '23:59' : '00:00')).split(':').map(Number);
+
+  return new Date(
+    y,
+    m - 1,
+    d,
+    h,
+    min,
+    end ? 59 : 0,
+    end ? 999 : 0
+  );
+}
+
+function applyFilters() {
+  const start = getDateTimeInput(
+    $('startDate').value,
+    $('startTime').value
+  );
+
+  const end = getDateTimeInput(
+    $('endDate').value,
+    $('endTime').value,
+    true
+  );
+
+  const keyword = $('searchInput').value.trim().toLowerCase();
+
+  filteredJobs = allJobs.filter(job => {
+    if (job.date && start && job.date < start) return false;
+    if (job.date && end && job.date > end) return false;
+    if (!job.date && (start || end)) return false;
+
+    if (
+      keyword &&
+      !job.jobName.toLowerCase().includes(keyword)
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+
+  renderTable();
+}
+
+
+/* Reset filter */
+
+function resetFilters() {
+  setDefaultDateRange();
+
+  $('searchInput').value = '';
+  $('startTime').value = '00:00';
+  $('endTime').value = '23:59';
+
+  resetSorting();
+
+  allJobs.forEach(job => {
+    job.excluded = false;
+  });
+
+  applyFilters();
+}
+
+
+/* Format tanggal */
+
+function formatDate(date, fallback) {
+  if (!date) return fallback || '-';
+
+  return date.toLocaleString('id-ID', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+
+/* Pengecualian job */
+
+function toggleExclude(id) {
+  const job = allJobs.find(j => j.id === id);
+
+  if (!job) return;
+
+  job.excluded = !job.excluded;
+  renderTable();
+}
+
+
+/* Sorting tabel */
+
+function sortJobs(jobs) {
+  return [...jobs].sort((a, b) => {
+    let result = 0;
+
+    if (sortKey === 'date') {
+      result =
+        (a.date?.getTime() || 0) -
+        (b.date?.getTime() || 0);
+
+    } else if (sortKey === 'jobName') {
+      result = a.jobName.localeCompare(
+        b.jobName,
+        'id',
+        { numeric: true, sensitivity: 'base' }
+      );
+
+    } else {
+      result = (a[sortKey] || 0) - (b[sortKey] || 0);
+    }
+
+    return result * sortDirection;
+  });
+}
+
+
+/* PDF selalu dari waktu paling awal ke paling akhir */
+
+function sortJobsForPrint(jobs) {
+  return [...jobs].sort((a, b) => {
+    const dateA = a.printedDate || a.date;
+    const dateB = b.printedDate || b.date;
+
+    const timeA = dateA ? dateA.getTime() : 0;
+    const timeB = dateB ? dateB.getTime() : 0;
+
+    return timeA - timeB;
+  });
+}
+
+
+/* Render tabel */
+
+function renderTable() {
+  const tbody = $('jobBody');
+  tbody.innerHTML = '';
+
+  const shownJobs = sortJobs(filteredJobs);
+  const activeJobs = filteredJobs.filter(j => !j.excluded);
+
+  const totalKlik = activeJobs.reduce(
+    (sum, job) => sum + job.click,
+    0
+  );
+
+  const totalBlank = activeJobs.reduce(
+    (sum, job) => sum + job.blank,
+    0
+  );
+
+  const hasBlank = allJobs.some(job => job.blank > 0);
+
+  $('totalJob').textContent =
+    activeJobs.length.toLocaleString('id-ID');
+
+  $('totalKlik').textContent =
+    totalKlik.toLocaleString('id-ID');
+
+  $('totalBlank').textContent =
+    totalBlank.toLocaleString('id-ID');
+
+  $('totalBlankCard').style.display = hasBlank ? '' : 'none';
+  $('stats').classList.toggle('has-blank', hasBlank);
+  $('blankHeader').style.display = hasBlank ? '' : 'none';
+
+  if (!allJobs.length) {
+    $('tableInfo').textContent =
+      'Silakan import file CSV untuk menampilkan data.';
+  } else {
+    const excludedCount = filteredJobs.filter(j => j.excluded).length;
+
+    $('tableInfo').textContent =
+      `Menampilkan ${shownJobs.length} job. ${excludedCount} job dikecualikan dari perhitungan.`;
+  }
+
+  if (shownJobs.length === 0) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+
+    td.colSpan = hasBlank ? 8 : 7;
+    td.className = 'empty-row';
+    td.textContent = allJobs.length
+      ? 'Tidak ada job yang ditemukan.'
+      : 'Belum ada data. Silakan import file CSV.';
+
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  shownJobs.forEach((job, index) => {
+    const tr = document.createElement('tr');
+
+    if (job.excluded) tr.classList.add('excluded');
+
+    const values = [
+      index + 1,
+      formatDate(job.date, job.dateText),
+      job.jobName,
+      job.copy.toLocaleString('id-ID'),
+      job.page.toLocaleString('id-ID'),
+      job.excluded ? '0' : job.click.toLocaleString('id-ID')
+    ];
+
+    values.forEach((value, i) => {
+      const td = document.createElement('td');
+
+      if (i === 2) {
+        td.className = 'job-name';
+
+        const nameBtn = document.createElement('button');
+        nameBtn.className = 'job-name-button';
+        nameBtn.textContent = job.jobName;
+        nameBtn.title = 'Lihat detail pekerjaan';
+        nameBtn.onclick = () => showDetail(job.id);
+
+        td.appendChild(nameBtn);
+      } else {
+        td.textContent = value;
+      }
+
+      tr.appendChild(td);
+    });
+
+    if (hasBlank) {
+      const blankTd = document.createElement('td');
+
+      blankTd.textContent = job.blank > 0
+        ? (job.excluded ? '0' : job.blank.toLocaleString('id-ID'))
+        : '-';
+
+      tr.appendChild(blankTd);
+    }
+
+    const action = document.createElement('td');
+    action.className = 'action-cell no-print';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'icon-btn' + (job.excluded ? ' restore' : '');
+
+    btn.title = job.excluded
+      ? 'Kembalikan job ke perhitungan'
+      : 'Kecualikan job dari perhitungan';
+
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = job.excluded ? eyeIcon : eyeOffIcon;
+    btn.onclick = () => toggleExclude(job.id);
+
+    action.appendChild(btn);
+    tr.appendChild(action);
+
+    tbody.appendChild(tr);
+  });
+}
+
+
+/* Pencarian */
+
+$('searchInput').addEventListener('input', applyFilters);
+
+
+/* Popup detail */
+
+function showDetail(id) {
+  const job = allJobs.find(j => j.id === id);
+
+  if (!job) return;
+
+  $('detailName').textContent = job.jobName;
+  $('detailCopy').textContent = job.copy.toLocaleString('id-ID');
+  $('detailPage').textContent = job.page.toLocaleString('id-ID');
+  $('detailClick').textContent = job.click.toLocaleString('id-ID');
+
+  const sided = String(job.sided || '').toLowerCase();
+
+  $('detailSided').textContent =
+    sided.includes('2 sided') ? '2 Sisi' : '1 Sisi';
+
+  const oldBlank = $('detailBlankItem');
+  if (oldBlank) oldBlank.remove();
+
+  if (job.blank > 0) {
+    const blankItem = document.createElement('div');
+
+    blankItem.className = 'detail-item';
+    blankItem.id = 'detailBlankItem';
+
+    const label = document.createElement('div');
+    label.className = 'detail-label';
+    label.textContent = 'Blank Page';
+
+    const value = document.createElement('div');
+    value.className = 'detail-value';
+    value.textContent = job.blank.toLocaleString('id-ID');
+
+    blankItem.append(label, value);
+    $('detailGrid').appendChild(blankItem);
+  }
+
+  openModal('detailModal');
+}
+
+function closeDetail() {
+  closeModal('detailModal');
+}
+
+function closeDetailOutside(event) {
+  if (event.target.id === 'detailModal') closeDetail();
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeDetail();
+    closeImport();
+  }
+});
+
+
+/* Escape HTML untuk PDF */
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+
+/* Export PDF */
+
+function printPDF() {
+  const jobs = filteredJobs.filter(job => !job.excluded);
+
+  if (!jobs.length) {
+    alert('Tidak ada data untuk diekspor.');
+    return;
+  }
+
+  showLoading(
+    'Menyiapkan PDF...',
+    'Sedang menyiapkan laporan pekerjaan.'
+  );
+
+  const sorted = sortJobsForPrint(jobs);
+  const hasBlank = jobs.some(job => job.blank > 0);
+
+  const rows = sorted.map((job, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${escapeHTML(formatDate(job.printedDate || job.date, job.dateText))}</td>
+      <td>${escapeHTML(job.jobName)}</td>
+      <td>${job.copy}</td>
+      <td>${job.page}</td>
+      <td>${job.click}</td>
+      ${hasBlank ? `<td>${job.blank > 0 ? job.blank : '-'}</td>` : ''}
+    </tr>
+  `).join('');
+
+  const totalKlik = jobs.reduce(
+    (sum, job) => sum + job.click,
+    0
+  );
+
+  const totalBlank = jobs.reduce(
+    (sum, job) => sum + job.blank,
+    0
+  );
+
+  const printHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Job Log - ${escapeHTML(currentFileName)}</title>
+
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #111;
+          padding: 20px;
+        }
+
+        h2 { margin-bottom: 5px; }
+
+        p {
+          color: #555;
+          font-size: 12px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+        }
+
+        th, td {
+          border: 1px solid #ccc;
+          padding: 8px;
+          text-align: left;
+          font-size: 10px;
+        }
+
+        th { background: #eee; }
+
+        @page {
+          size: landscape;
+          margin: 12mm;
+        }
+      </style>
+    </head>
+
+    <body>
+      <h2>JOB LOG</h2>
+
+      <p>File: ${escapeHTML(currentFileName)}</p>
+
+      <p>
+        Jumlah job: ${jobs.length}
+        | Total klik: ${totalKlik.toLocaleString('id-ID')}
+        ${hasBlank ? `| Total blank page: ${totalBlank.toLocaleString('id-ID')}` : ''}
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Waktu Cetak</th>
+            <th>Nama Job</th>
+            <th>Copy</th>
+            <th>Page</th>
+            <th>Klik</th>
+            ${hasBlank ? '<th>Blank Page</th>' : ''}
+          </tr>
+        </thead>
+
+        <tbody>${rows}</tbody>
+      </table>
+    </body>
+    </html>
+  `;
+
+  const frame = $('printFrame');
+  const doc = frame.contentWindow.document;
+
+  let printed = false;
+
+  const startPrint = () => {
+    if (printed) return;
+    printed = true;
+
+    hideLoading();
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  };
+
+  frame.onload = startPrint;
+
+  doc.open();
+  doc.write(printHTML);
+  doc.close();
+
+  setTimeout(startPrint, 700);
+}
+
+
+/* PWA install */
+
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  $('installBtn').style.display = 'inline-block';
+});
+
+async function installPWA() {
+  if (!deferredInstallPrompt) {
+    alert('Gunakan menu browser lalu pilih Install App atau Add to Home Screen.');
+    return;
+  }
+
+  deferredInstallPrompt.prompt();
+
+  const result = await deferredInstallPrompt.userChoice;
+
+  if (result.outcome === 'accepted') {
+    $('installBtn').style.display = 'none';
+  }
+
+  deferredInstallPrompt = null;
+}
+
+window.addEventListener('appinstalled', () => {
+  $('installBtn').style.display = 'none';
+});
+
+
+/* Service Worker */
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.error('Service Worker:', error));
+  });
+}
+
+
+/* Inisialisasi */
+
+resetSorting();
+
+window.addEventListener('DOMContentLoaded', () => {
+  importCSV();
+});
+</script>
+
+</body>
+</html>

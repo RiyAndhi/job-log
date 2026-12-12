@@ -83,8 +83,6 @@ input:focus-visible {
   animation: pageEnter .55s cubic-bezier(.2,.7,.2,1) both;
 }
 
-/* ANIMATION */
-
 @keyframes pageEnter {
   from {
     opacity: 0;
@@ -134,8 +132,6 @@ input:focus-visible {
     transform: rotate(360deg);
   }
 }
-
-/* HEADER */
 
 header {
   display: flex;
@@ -210,8 +206,6 @@ header {
   background: rgba(255, 120, 146, .1);
 }
 
-/* BUTTON */
-
 .primary-btn,
 .secondary-btn {
   display: inline-flex;
@@ -261,8 +255,6 @@ header {
 input[type=file] {
   display: none;
 }
-
-/* SUMMARY */
 
 .dashboard {
   display: block;
@@ -419,8 +411,6 @@ input[type=file] {
   font-size: 11px;
 }
 
-/* PANEL & FILTER */
-
 .panel {
   background: linear-gradient(145deg, rgba(21, 32, 51, .96), rgba(17, 27, 44, .96));
   border: 1px solid var(--border);
@@ -481,8 +471,6 @@ input[type=file] {
   min-width: 145px;
   min-height: 40px;
 }
-
-/* SEARCH & MODE */
 
 .search-row {
   display: flex;
@@ -615,9 +603,6 @@ input[type=file] {
   box-shadow: inset 0 0 0 1px rgba(143, 184, 245, .13);
 }
 
-
-/* PAGINATION */
-
 .pagination {
   display: flex;
   align-items: center;
@@ -635,9 +620,6 @@ input[type=file] {
   align-items: center;
   gap: 10px;
 }
-
-
-/* PAGINATION NUMBERS */
 
 .pagination-numbers {
   display: flex;
@@ -696,8 +678,6 @@ input[type=file] {
   padding: 0;
   border-radius: 8px;
 }
-
-/* PAGE SIZE DROPDOWN */
 
 .page-size-dropdown {
   position: relative;
@@ -813,8 +793,6 @@ input[type=file] {
   }
 }
 
-/* PAGE NAVIGATION */
-
 .pagination button {
   display: inline-flex;
   align-items: center;
@@ -848,9 +826,6 @@ input[type=file] {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-
-
-/* REFINED PAGE SIZE DROPDOWN */
 
 .pagination .page-size-dropdown {
   position: relative;
@@ -974,8 +949,6 @@ input[type=file] {
     justify-content: space-between;
   }
 }
-
-/* TABLE */
 
 .table-info {
   color: var(--muted);
@@ -1138,6 +1111,14 @@ tr.excluded td.action-cell {
   height: 16px;
 }
 
+.detail-time {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: -12px;
+  margin-bottom: 18px;
+  padding-left: 4px;
+}
+
 th.sortable {
   cursor: pointer;
   user-select: none;
@@ -1221,8 +1202,6 @@ th.sortable .sort-arrow {
   line-height: 1.6;
 }
 
-/* EXPAND DETAIL */
-
 .expand-row td {
   padding: 0;
   background: var(--surface);
@@ -1261,6 +1240,56 @@ th.sortable .sort-arrow {
   padding: 5px 9px;
   border-radius: 20px;
   background: rgba(145, 160, 183, .09);
+}
+
+.expand-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(8, 15, 27, .45);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.expand-tabs button {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.expand-tabs button:hover {
+  color: var(--text);
+  background: rgba(255,255,255,.04);
+}
+
+.expand-tabs button.active {
+  color: #eaf3ff;
+  background: #263b5a;
+}
+
+.paper-usage-table {
+  min-width: 100% !important;
+}
+
+.paper-usage-table th:last-child,
+.paper-usage-table td:last-child {
+  text-align: right;
+}
+
+.paper-total-row td {
+  background: #1b2c44 !important;
+  font-weight: 800;
+  color: #a9ccff;
 }
 
 .detail-table-wrap {
@@ -1325,8 +1354,6 @@ th.sortable .sort-arrow {
   cursor: grabbing;
   user-select: none;
 }
-
-/* MODAL */
 
 .modal-overlay {
   position: fixed;
@@ -1399,6 +1426,14 @@ th.sortable .sort-arrow {
   color: var(--red);
 }
 
+.stat-value {
+  transition: color 0.25s ease;
+}
+
+.stat-value.is-scoped {
+  color: #60a5fa;
+}
+
 .detail-name {
   font-size: 12px;
   line-height: 1.7;
@@ -1445,7 +1480,76 @@ th.sortable .sort-arrow {
   font-variant-numeric: tabular-nums;
 }
 
-/* IMPORT */
+
+.detail-meta {
+  margin: -7px 0 17px;
+}
+
+.detail-time {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+
+.detail-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #1a2b43;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+.detail-status {
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: rgba(56,189,248,.12);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.detail-status.held {
+  background: rgba(251,191,36,.12);
+  color: #fbbf24;
+}
+
+.detail-status.failed {
+  background: rgba(251,113,133,.12);
+  color: #fb7185;
+}
+
+.detail-status.printed {
+  background: rgba(52,211,153,.12);
+  color: #34d399;
+}
+
+.detail-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  background: #172d40;
+  border: 1px solid rgba(52,211,153,.25);
+  border-radius: 11px;
+}
+
+.detail-total-note {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.detail-total-value {
+  color: var(--green);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 
 .import-modal-box {
   width: min(410px, 100%);
@@ -1498,8 +1602,6 @@ th.sortable .sort-arrow {
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
-
-/* LOADING */
 
 .loading-overlay {
   position: fixed;
@@ -1566,8 +1668,6 @@ th.sortable .sort-arrow {
   bottom: 0;
   border: 0;
 }
-
-/* RESPONSIVE */
 
 @media(max-width: 750px) {
   .container {
@@ -1783,8 +1883,6 @@ th.sortable .sort-arrow {
   }
 }
 
-/* PRINT */
-
 @media print {
   body {
     background: #fff !important;
@@ -1796,8 +1894,6 @@ th.sortable .sort-arrow {
     display: none !important;
   }
 }
-
-/* SORT */
 
 .sort-arrow {
   display: inline-block;
@@ -2022,8 +2118,8 @@ thead th[data-sort]:hover .sort-arrow {
   </div>
 </div>
 
-<!-- DETAIL JOB -->
 
+<!-- DETAIL JOB -->
 <div class="modal-overlay" id="detailModal" onclick="closeDetailOutside(event)">
   <div class="modal-box">
     <div class="modal-header">
@@ -2033,21 +2129,53 @@ thead th[data-sort]:hover .sort-arrow {
 
     <div class="detail-name" id="detailName"></div>
 
-    <div class="detail-grid" id="detailGrid">
+    <div class="detail-meta">
+      <div class="detail-time" id="detailTime">-</div>
+
+      <div class="detail-status-row">
+        <div class="detail-label">Status</div>
+        <div class="detail-status" id="detailStatus">-</div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
       <div class="detail-item">
-        <div class="detail-label">Copy</div>
+        <div class="detail-label">Jenis Kertas</div>
+        <div class="detail-value" id="detailPaper">-</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Jenis Sisi</div>
+        <div class="detail-value" id="detailSided">-</div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Jumlah Copy</div>
         <div class="detail-value" id="detailCopy">0</div>
       </div>
 
       <div class="detail-item">
-        <div class="detail-label">Page</div>
+        <div class="detail-label">Jumlah Page</div>
         <div class="detail-value" id="detailPage">0</div>
       </div>
 
       <div class="detail-item">
-        <div class="detail-label">Klik</div>
+        <div class="detail-label">Jumlah Klik</div>
         <div class="detail-value" id="detailClick">0</div>
       </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Jumlah Blank Page</div>
+        <div class="detail-value" id="detailBlank">0</div>
+      </div>
+    </div>
+
+    <div class="detail-total">
+      <div>
+        <div class="detail-label">Jumlah Lembar</div>
+        <div class="detail-total-note">Berdasarkan jumlah klik dan jenis sisi</div>
+      </div>
+      <div class="detail-total-value" id="detailSheets">0</div>
     </div>
   </div>
 </div>
@@ -2075,6 +2203,7 @@ let isReadingCSV = false;
 let viewMode = 'compact';
 
 let expandedGroupKey = null;
+let expandedGroupTab = 'files';
 let rowsPerPage = 10;
 let currentPage = 1;
 
@@ -2240,15 +2369,11 @@ document.addEventListener('keydown', event => {
   }
 });
 
-/* UPLOAD */
-
 $('csvFile').addEventListener('change', event => {
   if (event.target.files[0]) {
     readCSV(event.target.files[0]);
   }
 });
-
-/* DRAG AND DROP */
 
 $('dropArea').addEventListener('dragover', event => {
   event.preventDefault();
@@ -2273,8 +2398,6 @@ $('dropArea').addEventListener('drop', event => {
     $('uploadMessage').textContent = 'File harus berformat CSV.';
   }
 });
-
-/* CSV PARSER */
 
 function parseCSV(text) {
   text = text.replace(/^\uFEFF/, '');
@@ -2330,8 +2453,6 @@ function numberValue(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
-/* PARSE TANGGAL */
-
 function parseDate(value) {
   if (!value) return null;
 
@@ -2363,8 +2484,6 @@ function parseDate(value) {
   const date = new Date(s);
   return isNaN(date.getTime()) ? null : date;
 }
-
-/* EKSTRAK WO DAN CUSTOMER */
 
 function extractJobInfo(jobName) {
   const name = String(jobName || '').trim();
@@ -2398,8 +2517,6 @@ function formatWOForMobile(wo) {
 
   return `${match[1].slice(0, 2)}-${match[2]}`;
 }
-
-/* BACA CSV */
 
 function readCSV(file) {
   if (isReadingCSV) return;
@@ -2478,9 +2595,16 @@ function readCSV(file) {
           printedDate,
           date: printedDate || recordedDate,
           dateText: printedText || recordedText,
+          printTime: printedText || recordedText,
           jobName,
           wo: jobInfo.wo,
           customer: jobInfo.customer,
+          paperType: (
+            get(row, 'Media Name').trim() ||
+            get(row, 'Stock Name').trim() ||
+            get(row, 'Paper Type').trim() ||
+            '-'
+          ),
           status: get(row, 'Status').trim(),
           copy: numberValue(get(row, 'Copies')),
           page: numberValue(get(row, 'Input Pages')),
@@ -2547,8 +2671,6 @@ function readCSV(file) {
   reader.readAsText(file);
 }
 
-/* HAPUS CSV */
-
 function removeCSV() {
   if (!allJobs.length) return;
 
@@ -2557,6 +2679,7 @@ function removeCSV() {
   }
 
   localStorage.removeItem('jobLogSavedCSV');
+  localStorage.removeItem('jobLogLastActivity');
 
   allJobs = [];
   filteredJobs = [];
@@ -2580,8 +2703,6 @@ function removeCSV() {
 
   closeDetail();
 }
-
-/* FILTER TANGGAL */
 
 function formatDateInput(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -2691,8 +2812,6 @@ function resetFilters() {
   applyFilters();
 }
 
-/* FORMAT TANGGAL */
-
 function formatDate(date, fallback) {
   if (!date) return fallback || '-';
 
@@ -2750,8 +2869,6 @@ function setViewMode(mode) {
   applyFilters();
 }
 
-/* GROUP WO */
-
 function getGroupKey(job) {
   return job.wo !== '-'
     ? job.wo
@@ -2791,6 +2908,20 @@ function getJobGroups(jobs) {
       totalBlank: activeJobs.reduce((sum, job) => sum + job.blank, 0),
       activeCount: activeJobs.length
     };
+  });
+}
+
+function getJobSheets(job) {
+  const total = Number(job.click || 0) + Number(job.blank || 0);
+
+  return job.sided?.trim().toLowerCase().startsWith('2 sided')
+    ? total / 2
+    : total;
+}
+
+function formatSheetCount(value) {
+  return Number(value || 0).toLocaleString('id-ID', {
+    maximumFractionDigits: 2
   });
 }
 
@@ -2904,8 +3035,6 @@ function renderTableHead() {
   setupSorting();
   updateSortIndicators();
 }
-
-/* PAGINATION */
 
 function getPaginationItems() {
   if (viewMode === 'compact') {
@@ -3087,8 +3216,6 @@ function changePage(page) {
   renderTable();
 }
 
-/* RENDER */
-
 function renderTable() {
   renderTableHead();
 
@@ -3100,7 +3227,6 @@ function renderTable() {
 
   updateTotalJobLabel();
 
-  // Tentukan data yang digunakan untuk ringkasan
   let summaryJobs = activeJobs;
 
   if (viewMode === 'compact' && expandedGroupKey) {
@@ -3109,7 +3235,6 @@ function renderTable() {
     );
   }
 
-  // Total WO / Total Job
   if (viewMode === 'compact') {
     if (expandedGroupKey) {
       $('totalJob').textContent = numberFormat(summaryJobs.length);
@@ -3123,16 +3248,21 @@ function renderTable() {
     $('totalJobLabel').textContent = 'Total File';
   }
 
-  // Total Klik
   $('totalKlik').textContent = numberFormat(
     summaryJobs.reduce((sum, job) => sum + job.click, 0)
   );
 
-  // Total Blank Page
   $('totalBlank').textContent = numberFormat(
     summaryJobs.reduce((sum, job) => sum + job.blank, 0)
   );
 
+  const isScoped =
+    $('searchInput').value.trim() !== '' ||
+    (viewMode === 'compact' && Boolean(expandedGroupKey));
+
+  ['totalJob', 'totalKlik', 'totalBlank'].forEach(id => {
+    $(id).classList.toggle('is-scoped', isScoped);
+  });
 
   if (!allJobs.length) {
     $('tableInfo').textContent =
@@ -3255,13 +3385,52 @@ function renderCompactTable(tbody) {
 
       const title = document.createElement('div');
       title.className = 'expand-title';
-      title.textContent = `Daftar File · ${[group.wo, group.customer].filter(v => v && v !== '-').join(' ')}`;
+
+      const groupName = [group.wo, group.customer]
+        .filter(v => v && v !== '-')
+        .join(' ');
+
+      title.textContent = expandedGroupTab === 'paper'
+        ? `Penggunaan Kertas · ${groupName}`
+        : `Daftar File · ${groupName}`;
 
       const count = document.createElement('div');
       count.className = 'expand-count';
-      count.textContent = `${group.jobs.length} file`;
+
+      if (expandedGroupTab === 'paper') {
+        const totalPaperTypes = new Set(
+          group.jobs
+            .filter(job => !job.excluded)
+            .map(job => job.paperType || 'Tidak diketahui')
+        ).size;
+
+        count.textContent = `${totalPaperTypes} jenis kertas`;
+      } else {
+        count.textContent = `${group.jobs.length} file`;
+      }
 
       heading.append(title, count);
+
+      const tabs = document.createElement('div');
+      tabs.className = 'expand-tabs';
+
+      tabs.innerHTML = `
+        <button
+          type="button"
+          class="${expandedGroupTab === 'files' ? 'active' : ''}"
+          onclick="setExpandedGroupTab('files')"
+        >
+          Daftar File
+        </button>
+
+        <button
+          type="button"
+          class="${expandedGroupTab === 'paper' ? 'active' : ''}"
+          onclick="setExpandedGroupTab('paper')"
+        >
+          Penggunaan Kertas
+        </button>
+      `;
 
       const tableWrap = document.createElement('div');
       tableWrap.className = 'detail-table-wrap';
@@ -3358,8 +3527,72 @@ function renderCompactTable(tbody) {
         detailBody.appendChild(jobRow);
       });
 
-      tableWrap.appendChild(detailTable);
-      inner.append(heading, tableWrap);
+      if (expandedGroupTab === 'paper') {
+        const paperUsage = new Map();
+
+        group.jobs
+          .filter(job => !job.excluded)
+          .forEach(job => {
+            const paper = job.paperType || 'Tidak diketahui';
+            const sheets = getJobSheets(job);
+
+            paperUsage.set(
+              paper,
+              (paperUsage.get(paper) || 0) + sheets
+            );
+          });
+
+        const paperTable = document.createElement('table');
+        paperTable.className = 'detail-table paper-usage-table';
+
+        paperTable.innerHTML = `
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Jenis Kertas</th>
+              <th>Jumlah Lembar</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+
+        const paperBody = paperTable.querySelector('tbody');
+
+        let totalSheets = 0;
+
+        [...paperUsage.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0], 'id'))
+          .forEach(([paper, sheets], index) => {
+            totalSheets += sheets;
+
+            const row = document.createElement('tr');
+
+            [index + 1, paper, formatSheetCount(sheets)]
+              .forEach(value => {
+                const td = document.createElement('td');
+                td.textContent = value;
+                row.appendChild(td);
+              });
+
+            paperBody.appendChild(row);
+          });
+
+        const totalRow = document.createElement('tr');
+        totalRow.className = 'paper-total-row';
+
+        totalRow.innerHTML = `
+          <td colspan="2">Total</td>
+          <td>${formatSheetCount(totalSheets)}</td>
+        `;
+
+        paperBody.appendChild(totalRow);
+
+        tableWrap.appendChild(paperTable);
+      } else {
+        tableWrap.appendChild(detailTable);
+      }
+
+      inner.append(heading, tabs, tableWrap);
       content.appendChild(inner);
       detailCell.appendChild(content);
       detailRow.appendChild(detailCell);
@@ -3394,8 +3627,6 @@ function renderCompactTable(tbody) {
   });
 }
 
-/* TOMBOL AKSI */
-
 function createExcludeButton(job) {
   const button = document.createElement('button');
 
@@ -3415,10 +3646,12 @@ function createExcludeButton(job) {
 
 function toggleGroupExpand(groupKey) {
   currentPage = 1;
+
   if (expandedGroupKey === groupKey) {
     expandedGroupKey = null;
   } else {
     expandedGroupKey = groupKey;
+    expandedGroupTab = 'files';
   }
 
   $('searchInput').value = '';
@@ -3426,6 +3659,11 @@ function toggleGroupExpand(groupKey) {
 
   updateSearchPlaceholder();
   applyFilters();
+}
+
+function setExpandedGroupTab(tab) {
+  expandedGroupTab = tab;
+  renderTable();
 }
 
 function renderDetailTable(tbody) {
@@ -3506,8 +3744,6 @@ function renderDetailTable(tbody) {
   });
 }
 
-/* EXCLUDE JOB */
-
 function toggleExclude(id) {
   const job = allJobs.find(item => item.id === id);
 
@@ -3516,8 +3752,6 @@ function toggleExclude(id) {
   job.excluded = !job.excluded;
   renderTable();
 }
-
-/* SEARCH */
 
 $('searchInput').addEventListener('input', applyFilters);
 
@@ -3540,33 +3774,85 @@ searchClear.addEventListener('click', () => {
   searchInput.focus();
 });
 
+
 function showDetail(id) {
   const job = allJobs.find(item => item.id === id);
-
   if (!job) return;
 
-  $('detailName').textContent = job.jobName;
+  $('detailName').textContent = job.jobName || '-';
+
+  const printDate = job.printedDate || job.date;
+  let formattedDate = job.dateText || '-';
+
+  if (printDate && !isNaN(printDate.getTime())) {
+    const datePart = printDate.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+
+    const timePart = printDate.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+
+    formattedDate = `${datePart} · ${timePart}`;
+  }
+
+  $('detailTime').textContent = formattedDate;
+
+  const status = String(job.status || '').trim();
+
+  const statusTranslations = {
+    'Printing Completed (Print Now)': 'Selesai Dicetak',
+    'Printing Completed': 'Selesai Dicetak',
+    'Error': 'Gagal',
+    'Held': 'Ditahan'
+  };
+
+  const statusElement = $('detailStatus');
+
+  statusElement.textContent =
+    statusTranslations[status] || status || '-';
+
+  statusElement.className = 'detail-status';
+
+  if (status === 'Held') {
+    statusElement.classList.add('held');
+  } else if (status === 'Error') {
+    statusElement.classList.add('failed');
+  } else if (
+    status === 'Printing Completed' ||
+    status === 'Printing Completed (Print Now)'
+  ) {
+    statusElement.classList.add('printed');
+  }
+
+  $('detailPaper').textContent = job.paperType || '-';
+
+  const sided = String(job.sided || '').toLowerCase();
+
+  const isTwoSided = sided.includes('2 sided');
+
+  $('detailSided').textContent =
+    isTwoSided ? '2 Sisi' : '1 Sisi';
+
   $('detailCopy').textContent = numberFormat(job.copy);
+
   $('detailPage').textContent = numberFormat(job.page);
+
   $('detailClick').textContent = numberFormat(job.click);
 
-  const oldBlank = $('detailBlankItem');
-  if (oldBlank) oldBlank.remove();
+  $('detailBlank').textContent = numberFormat(job.blank);
 
-  const blankItem = document.createElement('div');
-  blankItem.className = 'detail-item';
-  blankItem.id = 'detailBlankItem';
+  const totalPrinted = job.click + job.blank;
 
-  const label = document.createElement('div');
-  label.className = 'detail-label';
-  label.textContent = 'Blank Page';
+  const totalSheets = isTwoSided
+    ? totalPrinted / 2
+    : totalPrinted;
 
-  const value = document.createElement('div');
-  value.className = 'detail-value';
-  value.textContent = numberFormat(job.blank);
-
-  blankItem.append(label, value);
-  $('detailGrid').appendChild(blankItem);
+  $('detailSheets').textContent = numberFormat(totalSheets);
 
   openModal('detailModal');
 }
@@ -3581,8 +3867,6 @@ function escapeHTML(value) {
   })[char]);
 }
 
-/* SORT PDF BERDASARKAN WAKTU CETAK */
-
 function sortJobsForPrint(jobs) {
   return [...jobs].sort((a, b) => {
     const dateA = a.printedDate || a.date;
@@ -3592,8 +3876,6 @@ function sortJobsForPrint(jobs) {
       (dateB?.getTime() || 0);
   });
 }
-
-/* EXPORT PDF */
 
 function printPDF() {
   const jobs = filteredJobs.filter(job => !job.excluded);
@@ -3791,8 +4073,6 @@ function printPDF() {
   setTimeout(startPrint, 700);
 }
 
-/* PWA INSTALL */
-
 let deferredInstallPrompt = null;
 
 window.addEventListener('beforeinstallprompt', event => {
@@ -3822,18 +4102,139 @@ window.addEventListener('appinstalled', () => {
   $('installBtn').style.display = 'none';
 });
 
-/* SERVICE WORKER */
-
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .catch(error => console.error('Service Worker:', error));
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener(
+    'controllerchange',
+    () => {
+      if (refreshing) return;
+
+      refreshing = true;
+      window.location.reload();
+    }
+  );
+
+  window.addEventListener('load', async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register('./sw.js', {
+          updateViaCache: 'none'
+        });
+
+      await registration.update();
+
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+
+        if (!newWorker) return;
+
+        newWorker.addEventListener('statechange', () => {
+          if (
+            newWorker.state === 'installed' &&
+            navigator.serviceWorker.controller
+          ) {
+            newWorker.postMessage({
+              type: 'SKIP_WAITING'
+            });
+          }
+        });
+      });
+    } catch (error) {
+      console.error('Service Worker:', error);
+    }
   });
 }
 
-/* RESTORE CSV */
+const SESSION_TIMEOUT = 2 * 60 * 60 * 1000;
+const ACTIVITY_KEY = 'jobLogLastActivity';
+
+let inactivityTimer;
+
+function clearDashboardData() {
+  localStorage.removeItem('jobLogSavedCSV');
+  localStorage.removeItem(ACTIVITY_KEY);
+
+  allJobs = [];
+  filteredJobs = [];
+  currentFileName = '';
+  expandedGroupKey = null;
+
+  if ($('csvFile')) $('csvFile').value = '';
+  if ($('searchInput')) $('searchInput').value = '';
+
+  if ($('startDate')) $('startDate').value = '';
+  if ($('endDate')) $('endDate').value = '';
+  if ($('startTime')) $('startTime').value = '00:00';
+  if ($('endTime')) $('endTime').value = '23:59';
+
+  if ($('fileName')) {
+    $('fileName').textContent = '';
+    $('fileName').title = '';
+  }
+
+  if ($('fileInfo')) {
+    $('fileInfo').classList.remove('show');
+  }
+
+  resetSorting();
+  renderTable();
+}
+
+function resetInactivityTimer() {
+  const now = Date.now();
+
+  localStorage.setItem(ACTIVITY_KEY, now);
+
+  clearTimeout(inactivityTimer);
+
+  inactivityTimer = setTimeout(() => {
+    clearDashboardData();
+  }, SESSION_TIMEOUT);
+}
+
+function checkSessionExpiry() {
+  const lastActivity = Number(
+    localStorage.getItem(ACTIVITY_KEY)
+  );
+
+  if (
+    !lastActivity ||
+    Date.now() - lastActivity >= SESSION_TIMEOUT
+  ) {
+    clearDashboardData();
+  } else {
+    resetInactivityTimer();
+  }
+}
+
+[
+  'click',
+  'keydown',
+  'mousemove',
+  'scroll',
+  'touchstart',
+  'input'
+].forEach(eventName => {
+  document.addEventListener(
+    eventName,
+    resetInactivityTimer,
+    { passive: true }
+  );
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    checkSessionExpiry();
+  }
+});
+
+window.addEventListener('pageshow', checkSessionExpiry);
+window.addEventListener('focus', checkSessionExpiry);
 
 window.addEventListener('DOMContentLoaded', () => {
+  checkSessionExpiry();
+
   const savedCSV = localStorage.getItem('jobLogSavedCSV');
 
   if (!savedCSV) return;
@@ -3852,10 +4253,9 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   } catch (error) {
     console.error('Gagal memulihkan CSV:', error);
+    clearDashboardData();
   }
 });
-
-/* STICKY SUMMARY */
 
 const summary = document.querySelector('.sticky-summary');
 const sentinel = document.getElementById('summarySentinel');
@@ -3928,8 +4328,6 @@ function showDetailSortArrow(table, key) {
     arrow.classList.remove('show');
   }, 2500);
 }
-
-/* DRAG HORIZONTAL TABEL */
 
 let activeDragTable = null;
 let dragStartX = 0;

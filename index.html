@@ -993,7 +993,9 @@ input[type=file] {
   cursor: grab;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  touch-action: pan-y;
+  scrollbar-color: #354660 transparent;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
 }
 
 .detail-table-wrap .detail-table {
@@ -1213,6 +1215,60 @@ th.sortable .sort-arrow {
   animation: expandDown .25s ease both;
 }
 
+.expand-row > td {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+}
+
+.expand-content,
+.expand-inner {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.detail-table-wrap {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #354660 transparent;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+
+.detail-table-wrap:active {
+  cursor: grabbing;
+}
+
+.detail-table-wrap .detail-table {
+  width: max-content;
+  min-width: 1000px;
+  table-layout: auto;
+}
+
+.detail-table-wrap .paper-usage-table {
+  width: max-content;
+  min-width: 650px;
+}
+
+.detail-table-wrap.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.detail-table-wrap.is-dragging * {
+  user-select: none;
+}
+
 .expand-inner {
   padding: 16px;
   border-top: 1px solid var(--border);
@@ -1274,10 +1330,6 @@ th.sortable .sort-arrow {
 .expand-tabs button.active {
   color: #eaf3ff;
   background: #263b5a;
-}
-
-.paper-usage-table {
-  min-width: 100% !important;
 }
 
 .paper-usage-table th:last-child,
@@ -1959,6 +2011,31 @@ thead th[data-sort]:hover .sort-arrow {
 .summary-grid::after {
     content: none !important;
     display: none !important;
+}
+
+.detail-table-wrap .paper-usage-table {
+  display: table;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed;
+  box-sizing: border-box;
+}
+
+.paper-usage-table th:first-child,
+.paper-usage-table td:first-child {
+  width: 13%;
+}
+
+.paper-usage-table th:nth-child(2),
+.paper-usage-table td:nth-child(2) {
+  width: 57%;
+}
+
+.paper-usage-table th:last-child,
+.paper-usage-table td:last-child {
+  width: 30%;
+  text-align: right;
 }
 
 </style>
@@ -4341,6 +4418,7 @@ function showDetailSortArrow(table, key) {
   }, 2500);
 }
 
+
 let activeDragTable = null;
 let dragStartX = 0;
 let dragStartLeft = 0;
@@ -4351,11 +4429,7 @@ document.addEventListener('mousedown', function(e) {
   if (e.button !== 0) return;
   if (e.target.closest('button, a, input, select, textarea')) return;
 
-  const detailWrap = e.target.closest('.detail-table-wrap');
-  const mainWrap = e.target.closest('.table-wrap');
-
-  const wrap = detailWrap || mainWrap;
-
+  const wrap = e.target.closest('.detail-table-wrap, .table-wrap');
   if (!wrap) return;
 
   if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
@@ -4373,11 +4447,8 @@ document.addEventListener('mousemove', function(e) {
 
   if (Math.abs(distance) > 4) {
     isTableDragging = true;
-
     activeDragTable.classList.add('is-dragging');
-
     activeDragTable.scrollLeft = dragStartLeft - distance;
-
     e.preventDefault();
   }
 }, { passive: false });
@@ -4392,7 +4463,7 @@ function stopTableDrag() {
 
     setTimeout(() => {
       blockNextClick = false;
-    }, 250);
+    }, 300);
   }
 
   activeDragTable = null;
@@ -4400,7 +4471,6 @@ function stopTableDrag() {
 }
 
 document.addEventListener('mouseup', stopTableDrag);
-document.addEventListener('mouseleave', stopTableDrag);
 window.addEventListener('blur', stopTableDrag);
 
 document.addEventListener('click', function(e) {

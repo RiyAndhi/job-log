@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -2206,6 +2205,7 @@ let expandedGroupKey = null;
 let expandedGroupTab = 'files';
 let rowsPerPage = 10;
 let currentPage = 1;
+let expandedReturnPage = 1;
 
 const $ = id => document.getElementById(id);
 
@@ -2746,8 +2746,8 @@ function getDateTimeInput(date, time, end = false) {
   );
 }
 
-function applyFilters() {
-  currentPage = 1;
+function applyFilters(preservePage = false) {
+  if (!preservePage) currentPage = 1;
   const start = getDateTimeInput(
     $('startDate').value,
     $('startTime').value
@@ -3216,6 +3216,14 @@ function changePage(page) {
   renderTable();
 }
 
+function formatCustomerName(name) {
+  return String(name || '')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 3)
+    .join(' ');
+}
+
 function renderTable() {
   renderTableHead();
 
@@ -3337,7 +3345,7 @@ function renderCompactTable(tbody) {
       groups.findIndex(item => item.key === group.key) + 1,
       formatDateCell(group.startDate),
       `<span class="wo-desktop">${group.wo}</span><span class="wo-mobile">${formatWOForMobile(group.wo)}</span>`,
-      group.customer,
+      formatCustomerName(group.customer),
       numberFormat(group.totalClick),
       numberFormat(group.totalBlank)
     ];
@@ -3386,7 +3394,10 @@ function renderCompactTable(tbody) {
       const title = document.createElement('div');
       title.className = 'expand-title';
 
-      const groupName = [group.wo, group.customer]
+      const groupName = [
+          group.wo,
+          formatCustomerName(group.customer)
+        ]
         .filter(v => v && v !== '-')
         .join(' ');
 
@@ -3645,20 +3656,21 @@ function createExcludeButton(job) {
 }
 
 function toggleGroupExpand(groupKey) {
-  currentPage = 1;
-
   if (expandedGroupKey === groupKey) {
     expandedGroupKey = null;
+    currentPage = expandedReturnPage;
   } else {
+    expandedReturnPage = currentPage;
     expandedGroupKey = groupKey;
     expandedGroupTab = 'files';
+    currentPage = 1;
   }
 
   $('searchInput').value = '';
   updateSearchClear();
 
   updateSearchPlaceholder();
-  applyFilters();
+  applyFilters(true);
 }
 
 function setExpandedGroupTab(tab) {

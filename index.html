@@ -2972,7 +2972,7 @@
               onclick="changePage(${currentPage - 1})"
               ${currentPage <= 1 ? "disabled" : ""}
               title="Halaman sebelumnya"
-              >‹</button>
+              ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 6-6 6 6 6"/></svg></button>
             <div class="pagination-numbers">
               ${pages
                 .map((page) =>
@@ -2994,7 +2994,7 @@
               onclick="changePage(${currentPage + 1})"
               ${currentPage >= totalPages ? "disabled" : ""}
               title="Halaman berikutnya"
-              >›</button>
+              ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg></button>
           </div>
           `
           }

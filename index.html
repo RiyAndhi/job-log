@@ -1856,6 +1856,45 @@
         transform: none;
         cursor: not-allowed;
       }
+      .site-footer {
+        margin-top: 30px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.3px;
+      }
+      .site-footer strong {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding-bottom: 16px;
+      }
+      .site-footer {
+        margin-top: auto;
+      }
+      .dashboard {
+        margin-bottom: 30px;
+      }
+      body {
+        overflow-x: clip;
+      }
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: #354660 var(--bg);
+      }
+      .expand-content {
+        contain: inline-size;
+      }
+      .detail-table-wrap {
+        touch-action: auto;
+      }
     </style>
   </head>
 
@@ -1984,6 +2023,9 @@
         </div>
         <div class="pagination no-print" id="pagination"></div>
       </main>
+      <footer class="site-footer no-print">
+        © <span id="footerYear"></span> <strong>Riyan OPM</strong>. All rights reserved.
+      </footer>
     </div>
     <div class="modal-overlay" id="importModal" onclick="closeImportOutside(event)">
       <div class="modal-box import-modal-box">
@@ -3180,7 +3222,7 @@
                 numberFormat(job.copy),
                 numberFormat(job.page),
                 job.excluded ? "0" : numberFormat(job.click),
-                job.excluded ? "0" : job.blank > 0 ? numberFormat(job.blank) : "-",
+                job.excluded ? "0" : numberFormat(job.blank),
               ];
               values.forEach((value, valueIndex) => {
                 const td = document.createElement("td");
@@ -3345,7 +3387,7 @@
             numberFormat(job.copy),
             numberFormat(job.page),
             job.excluded ? "0" : numberFormat(job.click),
-            job.excluded ? "0" : job.blank > 0 ? numberFormat(job.blank) : "-",
+            job.excluded ? "0" : numberFormat(job.blank),
           ];
           values.forEach((value, i) => {
             const td = document.createElement("td");
@@ -4143,9 +4185,8 @@
           if (e.target.closest("button, a, input, select, textarea")) return;
           const detailWrap = e.target.closest(".detail-table-wrap");
           const mainWrap = e.target.closest(".table-wrap");
-          const wrap = detailWrap || mainWrap;
+          const wrap = [detailWrap, mainWrap].find((el) => el && el.scrollWidth > el.clientWidth + 1);
           if (!wrap) return;
-          if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
           activeDragTable = wrap;
           dragStartX = e.clientX;
           dragStartLeft = wrap.scrollLeft;
@@ -4244,6 +4285,7 @@
         sync();
         return sync;
       });
+      $("footerYear").textContent = new Date().getFullYear();
     </script>
   </body>
 </html>

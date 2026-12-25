@@ -2260,6 +2260,7 @@
         if (event.key === "Escape") {
           closeDetail();
           closeImport();
+          closeExportModal();
         }
       });
       $("csvFile").addEventListener("change", (event) => {
@@ -2514,8 +2515,8 @@
           return;
         }
         localStorage.removeItem("jobLogSavedCSV");
-        localStorage.removeItem("jobLogLastActivity");
         localStorage.removeItem(EXPORT_KEY);
+        localStorage.removeItem("jobLogLastActivity");
         allJobs = [];
         filteredJobs = [];
         currentFileName = "";
@@ -2726,7 +2727,7 @@
       function sortGroups(groups) {
         return [...groups].sort((a, b) => {
           let result = 0;
-          if (sortKey === "startDate") {
+          if (sortKey === "startDate" || sortKey === "date") {
             result = (a.startDate?.getTime() || 0) - (b.startDate?.getTime() || 0);
           } else if (sortKey === "wo") {
             result = a.wo.localeCompare(b.wo, "id", {
@@ -4009,6 +4010,7 @@
 
       function clearDashboardData() {
         localStorage.removeItem("jobLogSavedCSV");
+        localStorage.removeItem(EXPORT_KEY);
         localStorage.removeItem(ACTIVITY_KEY);
         allJobs = [];
         filteredJobs = [];

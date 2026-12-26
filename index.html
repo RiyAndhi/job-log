@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -42,8 +42,7 @@
       body {
         margin: 0;
         min-height: 100vh;
-        background:
-          radial-gradient(ellipse at 12% 0%, rgba(65, 105, 175, 0.13), transparent 34%),
+        background: radial-gradient(ellipse at 12% 0%, rgba(65, 105, 175, 0.13), transparent 34%),
           radial-gradient(ellipse at 90% 20%, rgba(48, 91, 150, 0.09), transparent 32%), var(--bg);
         color: var(--text);
         font-family: "DM Sans", Arial, sans-serif;
@@ -1975,6 +1974,7 @@
             </div>
           </section>
         </div>
+
         <section class="panel filters-panel">
           <div class="filters">
             <div class="field">
@@ -2434,22 +2434,29 @@
 
       function extractJobInfo(jobName) {
         const name = String(jobName || "").trim();
-        const match = name.match(/(?:^|[_\s])(\d{2}-\d{3}|\d{6}-\d+)(?=\s|_|$)/);
+        const match = name.match(
+          /(?<!\d)(\d{6})\s*[-_]\s*(\d{1,4})(?![\dA-Za-z@])|(?<![\d-])(\d{2}-\d{3})(?![\d-])/,
+        );
         if (!match) {
-          if (/cmyk/i.test(name)) {
-            return { wo: "-", customer: "CMYK" };
-          }
-
-          return { wo: "-", customer: name.split("_")[0].trim() || "Tanpa Nama" };
+          const fallback = /cmyk/i.test(name) ? "CMYK" : name.split("_")[0].trim();
+          return { wo: "-", customer: fallback || "Tanpa Nama" };
         }
-        const wo = match[1];
-        const woIndex = match.index + match[0].indexOf(wo);
-        const afterWO = name.slice(woIndex + wo.length).trim();
-        const customer = afterWO.split("_")[0].trim();
-        return {
-          wo,
-          customer: customer || "Tanpa Nama",
-        };
+        const wo = match[3] || `${match[1]}-${match[2]}`;
+        const parts = name
+          .slice(match.index + match[0].length)
+          .replace(/^[\s_-]+/, "")
+          .replace(/\.pdf.*$/i, "")
+          .split("_");
+        let customer = parts[0].replace(/\s+PCJ\b/i, "").trim();
+
+        const isShopee =
+          /^S\d\b/i.test(customer) && /^\d{6}[A-Z0-9]{6,}$/i.test((parts[1] || "").trim());
+        if (isShopee && parts[2]) {
+          const raw = parts[2].trim();
+          const user = raw.replace(/\d+$/, "") || raw;
+          customer = `${customer} ${user.charAt(0).toUpperCase()}${user.slice(1)}`;
+        }
+        return { wo, customer: customer || "Tanpa Nama" };
       }
 
       function formatWOForMobile(wo) {
@@ -2458,6 +2465,56 @@
         if (!match) return wo;
         return `${match[1].slice(0, 2)}-${match[2]}`;
       }
+
+      const PAPER_RULES = [
+        ["HVS70", "hvs 70"], ["HVS80", "hvs 80"], ["HVS100", "hvs 100"],
+        ["BP57", "bp 57"], ["BP72", "bp 72"],
+        ["IV190", "iv(?:o|ory)? 190"], ["IV210", "iv(?:o|ory)? 210"], ["IV230", "iv(?:o|ory)? 230"],
+        ["IV260", "iv(?:o|ory)? 260"], ["IV300", "iv(?:o|ory)? 300"], ["IV310", "iv(?:o|ory)? 310"],
+        ["AP100", "ap 100"], ["AP120", "ap 120"], ["AP150", "ap 150"],
+        ["MP120", "mp 120"], ["MP150", "mp 150"],
+        ["Krungkut", "krungkut"],
+        ["Linen", "linen"],
+        ["BC Tick", "bc th?i(?:ck|c|k)"],
+        ["BC Putih", "bc putih"],
+        ["Jasmine White", "jasmine white"],
+        ["Jasmine Gold", "jasmine gold"],
+        ["Chromo", "(?:chromo|cromo|hromo)"],
+        ["Vynil Glossy", "(?:v[iy]ni?y?l|vyn) glo(?:ssy|sy|ss)"],
+        ["Vynil Matte", "(?:v[iy]ni?y?l|vyn) (?:matte?|doff?)"],
+        ["STC Transparan", "(?:stc )?transparant?"],
+        ["LMO", "lmo"],
+        ["PVC", "pvc"],
+      ].map(([label, pattern]) => [
+        label,
+        new RegExp(
+          "(?<![a-z])" +
+            pattern.replace(/ /g, "[\\s_.-]*") +
+            "(?:gsm|gr|doff?|gloss?y?|matte?|gl)*(?:[\\s_.-]*(medium|1[\\s_.-]*mk))?(?![a-z0-9])",
+          "i",
+        ),
+      ]);
+
+      function detectPaper(jobName, media = "") {
+        const longsheet = /long[\s_.-]*she+t/i;
+        const isLong = longsheet.test(jobName);
+
+        for (const text of [jobName.replace(longsheet, " "), media]) {
+          for (const [label, pattern] of PAPER_RULES) {
+            const match = text.match(pattern);
+            if (!match) continue;
+            let paper = label;
+            if (match[1]) paper += /mk/i.test(match[1]) ? " 1MK" : " Medium";
+            return isLong ? `Longsheet ${paper}` : paper;
+          }
+        }
+          const gsmPaper = { 80: "HVS80", 150: "AP150", 280: "IV260" };
+          const gsm = media.match(/(\d+)\s*gsm/i)?.[1];
+          if (gsmPaper[gsm]) {
+            return isLong ? `Longsheet ${gsmPaper[gsm]}` : gsmPaper[gsm];
+          }
+          return "Tidak diketahui";
+        }
 
       function readCSV(file) {
         if (isReadingCSV) return;
@@ -2516,11 +2573,10 @@
                   jobName,
                   wo: jobInfo.wo,
                   customer: jobInfo.customer,
-                  paperType:
-                    get(row, "Media Name").trim() ||
-                    get(row, "Stock Name").trim() ||
-                    get(row, "Paper Type").trim() ||
-                    "-",
+                  paperType: detectPaper(
+                    jobName,
+                    get(row, "Media Name") || get(row, "Stock Name") || get(row, "Paper Type"),
+                  ),
                   status: get(row, "Status").trim(),
                   copy: numberValue(get(row, "Copies")),
                   page: numberValue(get(row, "Input Pages")),
@@ -2537,7 +2593,12 @@
             const old = JSON.parse(localStorage.getItem("jobLogSavedCSV") || "null");
             if (!old || old.name !== file.name || old.content !== event.target.result) {
               localStorage.removeItem(EXPORT_KEY);
+              localStorage.removeItem(EXCLUDED_KEY);
             }
+            const excludedIds = new Set(JSON.parse(localStorage.getItem(EXCLUDED_KEY) || "[]"));
+            newJobs.forEach((job) => {
+              job.excluded = excludedIds.has(job.id);
+            });
             try {
               localStorage.setItem(
                 "jobLogSavedCSV",
@@ -2547,7 +2608,9 @@
                 }),
               );
             } catch (error) {
+              localStorage.removeItem("jobLogSavedCSV");
               console.warn("CSV tidak dapat disimpan:", error);
+              alert("CSV tidak dapat disimpan. Data akan hilang jika halaman dimuat ulang.");
             }
             allJobs = newJobs;
             currentFileName = file.name;
@@ -2587,7 +2650,9 @@
         }
         localStorage.removeItem("jobLogSavedCSV");
         localStorage.removeItem(EXPORT_KEY);
+        localStorage.removeItem(EXCLUDED_KEY);
         localStorage.removeItem("jobLogLastActivity");
+        lastActivitySaved = 0;
         allJobs = [];
         filteredJobs = [];
         currentFileName = "";
@@ -2669,6 +2734,7 @@
         allJobs.forEach((job) => {
           job.excluded = false;
         });
+        localStorage.removeItem(EXCLUDED_KEY);
         expandedGroupKey = null;
         applyFilters();
       }
@@ -2685,7 +2751,7 @@
       }
 
       function formatDateCell(date, fallback) {
-        if (!date) return fallback || "-";
+        if (!date) return escapeHTML(fallback || "-");
         const datePart = date.toLocaleDateString("id-ID", {
           day: "2-digit",
           month: "2-digit",
@@ -2769,7 +2835,13 @@
 
       function getJobSheets(job) {
         const total = Number(job.click || 0) + Number(job.blank || 0);
-        return job.sided?.trim().toLowerCase().startsWith("2 sided") ? total / 2 : total;
+        const sides = isTwoSidedJob(job) ? 2 : 1;
+        let clicksPerSide = 1;
+        if (job.paperType?.startsWith("Longsheet")) {
+          const printedSides = Number(job.copy || 0) * Number(job.page || 0);
+          if (printedSides > 0) clicksPerSide = Math.max(1, Math.round(total / printedSides));
+        }
+        return total / sides / clicksPerSide;
       }
 
       function formatSheetCount(value) {
@@ -3053,7 +3125,9 @@
             $("totalJob").textContent = numberFormat(summaryJobs.length);
             $("totalJobLabel").textContent = "Total Job";
           } else {
-            $("totalJob").textContent = numberFormat(getJobGroups(filteredJobs).length);
+            $("totalJob").textContent = numberFormat(
+              getJobGroups(filteredJobs).filter((group) => group.activeCount > 0).length,
+            );
             $("totalJobLabel").textContent = "Total WO";
           }
         } else {
@@ -3449,6 +3523,10 @@
         const job = allJobs.find((item) => item.id === id);
         if (!job) return;
         job.excluded = !job.excluded;
+        localStorage.setItem(
+          EXCLUDED_KEY,
+          JSON.stringify(allJobs.filter((item) => item.excluded).map((item) => item.id)),
+        );
         renderTable();
       }
       $("searchInput").addEventListener("input", () => applyFilters());
@@ -3465,6 +3543,10 @@
         applyFilters();
         searchInput.focus();
       });
+
+      function isTwoSidedJob(job) {
+        return String(job.sided || "").trim().toLowerCase().startsWith("2 sided");
+      }
 
       function showDetail(id) {
         const job = allJobs.find((item) => item.id === id);
@@ -3504,15 +3586,13 @@
           statusElement.classList.add("printed");
         }
         $("detailPaper").textContent = job.paperType || "-";
-        const sided = String(job.sided || "").toLowerCase();
-        const isTwoSided = sided.includes("2 sided");
+        const isTwoSided = isTwoSidedJob(job);
         $("detailSided").textContent = isTwoSided ? "2 Sisi" : "1 Sisi";
         $("detailCopy").textContent = numberFormat(job.copy);
         $("detailPage").textContent = numberFormat(job.page);
         $("detailClick").textContent = numberFormat(job.click);
         $("detailBlank").textContent = numberFormat(job.blank);
-        const totalPrinted = job.click + job.blank;
-        const totalSheets = isTwoSided ? totalPrinted / 2 : totalPrinted;
+        const totalSheets = getJobSheets(job);
         $("detailSheets").textContent = numberFormat(totalSheets);
         openModal("detailModal");
       }
@@ -3540,6 +3620,7 @@
       }
 
       const EXPORT_KEY = "jobLogExportForm";
+      const EXCLUDED_KEY = "jobLogExcluded";
 
       function saveExportForm() {
         localStorage.setItem(
@@ -3815,6 +3896,20 @@
             </tbody>
           </table>
           `;
+        const machineColors = {
+          "Iridesse": "#ffe08a",  
+          "Koolina 1": "#b5e3a8", 
+          "Koolina 2": "#a9ccff",  
+        };
+        const headerColor = machineColors[pdfMachine] || "#d0d5dd";
+        const workDate = printDates[0];
+        const pdfDay = workDate ? workDate.toLocaleDateString("id-ID", { weekday: "long" }) : "-";
+        const pdfFullDate = workDate
+          ? workDate.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
+          : "-";
+        const machineChecks = ["Iridesse", "Koolina 1", "Koolina 2"]
+          .map((m) => `<span>${m} <b>${m === pdfMachine ? "☑" : "☐"}</b></span>`)
+          .join("");
         const printHTML = `
           <!DOCTYPE html>
           <html lang="id">
@@ -3837,19 +3932,46 @@
                   font-family: Arial, sans-serif;
                   font-size: 9px;
                 }
-                h1 {
-                  margin: 0 0 9px;
-                  font-size: 23px;
-                  font-weight: 700;
-                  letter-spacing: .3px;
-                }
-                .header-info {
-                  display: flex;
+                h1 { margin: 0 0 18px; text-align: center; font-size: 20px; }
+                .report-head {
+                  display: grid;
+                  grid-template-columns: 1fr 90px auto 1fr;
                   align-items: center;
-                  gap: 30px;
-                  margin-bottom: 26px;
-                  font-size: 9px;
-                  font-weight: 600;
+                  column-gap: 24px;
+                  margin-bottom: 14px;
+                  font-size: 11px;
+                  font-weight: 700;
+                }
+                .info {
+                  display: grid;
+                  grid-template-columns: auto 1fr;
+                  gap: 4px 8px;
+                }
+                .totals { justify-self: end; grid-template-columns: auto auto; }
+                .shift-box {
+                  border: 1.5px solid #000;
+                  border-radius: 4px;
+                  padding: 6px;
+                  text-align: center;
+                  font-weight: 400;
+                }
+                .shift-box strong { display: block; font-size: 22px; }
+                .machines { display: flex; gap: 22px; }
+                .machines b { font-size: 14px; }
+                .notes {
+                  display: grid;
+                  grid-template-columns: 80px 1fr;
+                  margin-bottom: 18px;
+                  font-size: 11px;
+                  font-weight: 700;
+                }
+                .notes div {
+                  min-height: 36px;
+                  border: 1.5px solid #000;
+                  border-radius: 4px;
+                  padding: 6px 8px;
+                  font-weight: 400;
+                  white-space: pre-wrap;
                 }
                 table {
                   width: 100%;
@@ -3866,7 +3988,7 @@
                   overflow-wrap: anywhere;
                 }
                 th {
-                  background: #b4c7e7;
+                  background: ${headerColor};
                   font-weight: 700;
                 }
                 .main-table {
@@ -3970,18 +4092,59 @@
                     page-break-after: avoid !important;
                   }
                 }
+                  .rpt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 8px;
+  border-bottom: 5px solid ${headerColor};
+}
+.rpt-head h1 { margin: 0; font-size: 26px; letter-spacing: 2px; }
+.rpt-head p { margin: 2px 0 0; font-size: 11px; color: #555; }
+.rpt-machine { text-align: right; }
+.rpt-machine strong { display: block; font-size: 20px; }
+.rpt-machine span { font-size: 12px; }
+.rpt-summary {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  margin: 10px 0;
+  border: 1px solid #aab2bd;
+  border-radius: 6px;
+}
+.rpt-summary div { padding: 7px 12px; font-size: 9px; color: #555; }
+.rpt-summary div + div { border-left: 1px solid #aab2bd; }
+.rpt-summary b { display: block; margin-top: 3px; font-size: 15px; color: #000; }
+.rpt-notes {
+  margin-bottom: 14px;
+  padding: 7px 12px;
+  background: #f4f5f7;
+  border-left: 4px solid ${headerColor};
+  font-size: 10px;
+  white-space: pre-wrap;
+}
+th, td { border-color: #8d96a3; }
+tbody tr:nth-child(even) td { background: #f6f7f9; }
+.total-row td, tbody tr.total-row td { background: ${headerColor}; }
               </style>
             </head>
             <body>
-              <h1>JOB LOG - Laporan Pekerjaan Mesin</h1>
-              <div class="header-info">
-                <span>Mesin: ${escapeHTML(pdfMachine)}</span>
-                <span>Shift: ${escapeHTML(pdfShift)}</span>
-                <span>Waktu: ${escapeHTML(pdfWorkTime)}</span>
-                <span>Catatan: ${escapeHTML(pdfNotes || "-")}</span>
-                <span>Total Klik: ${numberFormat(totalKlik)}</span>
-                <span>Total Blank Page: ${numberFormat(totalBlank)}</span>
-              </div>
+              <div class="rpt-head">
+            <div>
+              <h1>JOB LOG</h1>
+              <p>Laporan Pekerjaan Mesin</p>
+            </div>
+            <div class="rpt-machine">
+              <strong>${escapeHTML(pdfMachine)}</strong>
+              <span>Shift ${escapeHTML(pdfShift)}</span>
+            </div>
+          </div>
+          <div class="rpt-summary">
+            <div>Hari, tanggal<b>${pdfDay}, ${pdfFullDate}</b></div>
+            <div>Waktu kerja<b>${pdfWorkTime}</b></div>
+            <div>Total klik<b>${numberFormat(totalKlik)}</b></div>
+            <div>Total blank page<b>${numberFormat(totalBlank)}</b></div>
+          </div>
+          <div class="rpt-notes"><b>Catatan:</b> ${escapeHTML(pdfNotes || "-")}</div>
               ${mainTable}
               <div class="paper-section-wrapper">
                 <div class="section-title">Penggunaan Kertas</div>
@@ -4082,7 +4245,9 @@
       function clearDashboardData() {
         localStorage.removeItem("jobLogSavedCSV");
         localStorage.removeItem(EXPORT_KEY);
+        localStorage.removeItem(EXCLUDED_KEY);
         localStorage.removeItem(ACTIVITY_KEY);
+        lastActivitySaved = 0;
         allJobs = [];
         filteredJobs = [];
         currentFileName = "";
@@ -4104,8 +4269,12 @@
         renderTable();
       }
 
+      let lastActivitySaved = 0;
+
       function resetInactivityTimer() {
         const now = Date.now();
+        if (now - lastActivitySaved < 30000) return;
+        lastActivitySaved = now;
         localStorage.setItem(ACTIVITY_KEY, now);
         clearTimeout(inactivityTimer);
         inactivityTimer = setTimeout(() => {
@@ -4214,7 +4383,9 @@
           if (e.target.closest("button, a, input, select, textarea")) return;
           const detailWrap = e.target.closest(".detail-table-wrap");
           const mainWrap = e.target.closest(".table-wrap");
-          const wrap = [detailWrap, mainWrap].find((el) => el && el.scrollWidth > el.clientWidth + 1);
+          const wrap = [detailWrap, mainWrap].find(
+            (el) => el && el.scrollWidth > el.clientWidth + 1,
+          );
           if (!wrap) return;
           activeDragTable = wrap;
           dragStartX = e.clientX;
@@ -4319,8 +4490,7 @@
         input.addEventListener("click", () => {
           try {
             input.showPicker();
-          } catch (error) {
-          }
+          } catch (error) {}
         });
       });
     </script>

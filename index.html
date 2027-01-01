@@ -1923,6 +1923,153 @@
       .field input::-webkit-calendar-picker-indicator {
         opacity: 0;
       }
+      .export-form input {
+        display: block;
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        color: var(--text);
+        background: linear-gradient(145deg, #17263d, #111b2e);
+        border: 1px solid #2a405e;
+        border-radius: 10px;
+        outline: none;
+        font-size: 13px;
+        text-align: left;
+        color-scheme: dark;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .export-form input:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+      }
+      .export-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .export-form .form-group {
+        gap: 6px;
+        min-width: 0;
+      }
+      .export-form .full,
+      .export-form .form-actions {
+        grid-column: 1 / -1;
+      }
+      .export-form input,
+      .export-form .select-trigger {
+        height: 42px;
+      }
+      .export-form textarea {
+        min-height: 60px;
+      }
+      .date-wrap {
+        position: relative;
+      }
+      #pdfTanggal::-webkit-datetime-edit,
+      #pdfTanggal::-webkit-calendar-picker-indicator {
+        opacity: 0;
+      }
+      .export-form #pdfTanggal {
+        color: transparent;
+      }
+      #pdfHari {
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        transform: translateY(-50%);
+        color: var(--text);
+        font-size: 13px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .export-form #pdfTanggal {
+        padding-right: 32px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2391a0b7' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E")
+            no-repeat right 10px center / 15px,
+          linear-gradient(145deg, #17263d, #111b2e);
+      }
+      #pdfCount {
+        color: var(--muted);
+        font-size: 10px;
+        text-align: right;
+      }
+      .export-form textarea#pdfNotes {
+        resize: none;
+        overflow: hidden;
+      }
+      #exportModal .modal-box {
+        width: min(440px, 100%);
+        padding: 22px;
+        background: #131f33;
+        border-radius: 18px;
+      }
+      #exportModal .modal-header {
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      #exportModal .export-form { gap: 14px 12px; }
+      #exportModal label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      #exportModal .export-form input,
+      #exportModal .export-form textarea,
+      #exportModal .select-trigger {
+        background-color: #0d1728;
+        background-image: none;
+        border: 1px solid #263a58;
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      #exportModal .export-form input:focus,
+      #exportModal .export-form textarea:focus,
+      #exportModal .select-wrap.open .select-trigger {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(131, 180, 255, 0.14);
+      }
+      #exportModal .select-wrap.empty .select-trigger { color: #71849e; }
+      #exportModal #pdfTanggal {
+        color: transparent;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2383b4ff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E")
+            no-repeat right 12px center / 15px,
+          #0d1728;
+      }
+      #exportModal textarea#pdfNotes {
+        min-height: 84px;
+        padding: 11px 14px 28px;
+        line-height: 1.6;
+      }
+      #exportModal #pdfCount {
+        align-self: flex-end;
+        margin: -28px 12px 8px 0;
+        pointer-events: none;
+      }
+      #exportModal .form-actions {
+        margin-top: 2px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+      #exportModal .form-actions button {
+        flex: 1;
+        min-height: 42px;
+      }
+      #exportModal .form-actions .primary-btn { flex: 2; }
+      #exportModal .primary-btn:disabled {
+        background: #1d2b42;
+        border-color: transparent;
+        color: #6b7d99;
+      }
+      #exportModal .modal-header {
+        justify-content: center;
+      }
+      #exportModal .export-form input.invalid {
+        border-color: var(--red);
+      }
     </style>
   </head>
 
@@ -2053,7 +2200,7 @@
         <div class="pagination no-print" id="pagination"></div>
       </main>
       <footer class="site-footer no-print">
-        © <span id="footerYear"></span> <strong>Riyan OPM</strong>. All rights reserved.
+        © 2026 <strong>Riyan OPM</strong>. All rights reserved.
       </footer>
     </div>
     <div class="modal-overlay" id="importModal" onclick="closeImportOutside(event)">
@@ -2128,20 +2275,14 @@
         <div class="modal-header">
           <h3>Pengaturan Export PDF</h3>
         </div>
-
         <div class="export-form">
           <div class="form-group">
-            <label for="pdfMachine">Mesin</label>
-            <div class="select-wrap">
-              <select id="pdfMachine" required>
-                <option value="" selected disabled>Pilih mesin</option>
-                <option value="Iridesse">Iridesse</option>
-                <option value="Koolina 1">Koolina 1</option>
-                <option value="Koolina 2">Koolina 2</option>
-              </select>
+            <label for="pdfTanggal">Hari / Tanggal</label>
+            <div class="date-wrap">
+              <input type="date" id="pdfTanggal" />
+              <span id="pdfHari"></span>
             </div>
           </div>
-
           <div class="form-group">
             <label for="pdfShift">Shift</label>
             <div class="select-wrap">
@@ -2153,22 +2294,34 @@
               </select>
             </div>
           </div>
-
           <div class="form-group">
-            <label for="pdfNotes">Catatan</label>
-            <textarea id="pdfNotes" placeholder="Masukkan catatan jika ada..."></textarea>
+            <label for="pdfOperator1">Operator 1</label>
+            <input type="text" id="pdfOperator1" placeholder="Nama operator 1" maxlength="20" />
           </div>
-
+          <div class="form-group">
+            <label for="pdfOperator2">Operator 2 (jika ada)</label>
+            <input type="text" id="pdfOperator2" placeholder="Nama operator 2" maxlength="20" />
+          </div>
+          <div class="form-group full">
+            <label for="pdfMachine">Mesin</label>
+            <div class="select-wrap">
+              <select id="pdfMachine" required>
+                <option value="" selected disabled>Pilih mesin</option>
+                <option value="Iridesse">Iridesse</option>
+                <option value="Koolina 1">Koolina 1</option>
+                <option value="Koolina 2">Koolina 2</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label for="pdfNotes">Catatan</label>
+            <textarea id="pdfNotes" maxlength="250" autocapitalize="sentences" spellcheck="false"
+              placeholder="Masukkan catatan jika ada..."></textarea>
+            <small id="pdfCount">0/250</small>
+          </div>
           <div class="form-actions">
             <button type="button" class="secondary-btn" onclick="closeExportModal()">Batal</button>
-
-            <button
-              type="button"
-              class="primary-btn"
-              id="exportNextBtn"
-              onclick="confirmExportPDF()"
-              disabled
-            >
+            <button type="button" class="primary-btn" id="exportNextBtn" onclick="confirmExportPDF()" disabled>
               Lanjutkan
             </button>
           </div>
@@ -2499,6 +2652,10 @@
         const longsheet = /long[\s_.-]*she+t/i;
         const isLong = longsheet.test(jobName);
 
+        if (/(?<![a-z])bws(?![a-z])/i.test(jobName)) {
+          return "BWS";
+        }
+
         for (const text of [jobName.replace(longsheet, " "), media]) {
           for (const [label, pattern] of PAPER_RULES) {
             const match = text.match(pattern);
@@ -2508,11 +2665,6 @@
             return isLong ? `Longsheet ${paper}` : paper;
           }
         }
-          const gsmPaper = { 80: "HVS80", 150: "AP150", 280: "IV260" };
-          const gsm = media.match(/(\d+)\s*gsm/i)?.[1];
-          if (gsmPaper[gsm]) {
-            return isLong ? `Longsheet ${gsmPaper[gsm]}` : gsmPaper[gsm];
-          }
           return "Tidak diketahui";
         }
 
@@ -2623,6 +2775,7 @@
             $("fileName").title = currentFileName;
             $("fileInfo").classList.add("show");
             setDefaultDateRange();
+            updateSearchClear();
             applyFilters();
             closeDetail();
             closeImport();
@@ -2666,6 +2819,7 @@
         $("fileName").textContent = "";
         $("fileName").title = "";
         $("fileInfo").classList.remove("show");
+        updateSearchClear();
         resetSorting();
         renderTable();
         closeDetail();
@@ -2736,6 +2890,7 @@
         });
         localStorage.removeItem(EXCLUDED_KEY);
         expandedGroupKey = null;
+        updateSearchClear();
         applyFilters();
       }
 
@@ -2837,7 +2992,7 @@
         const total = Number(job.click || 0) + Number(job.blank || 0);
         const sides = isTwoSidedJob(job) ? 2 : 1;
         let clicksPerSide = 1;
-        if (job.paperType?.startsWith("Longsheet")) {
+        if (/long[\s_.-]*she+t/i.test(job.jobName)) {
           const printedSides = Number(job.copy || 0) * Number(job.page || 0);
           if (printedSides > 0) clicksPerSide = Math.max(1, Math.round(total / printedSides));
         }
@@ -3095,11 +3250,13 @@
         rowsPerPage = value === "all" ? "all" : Number(value);
         currentPage = 1;
         renderTable();
+        scrollToTable();
       }
 
       function changePage(page) {
         currentPage = page;
         renderTable();
+        scrollToTable();
       }
 
       function formatCustomerName(name) {
@@ -3188,6 +3345,8 @@
         visibleGroups.forEach((group, index) => {
           const tr = document.createElement("tr");
           tr.className = "main-row";
+          tr.dataset.key = group.key;
+          tr.classList.toggle("excluded", group.activeCount === 0);
           tr.style.cursor = "pointer";
           tr.title = "Klik untuk melihat daftar file";
           const isExpanded = expandedGroupKey === group.key;
@@ -3436,6 +3595,18 @@
         return button;
       }
 
+      function scrollToTable() {
+        const row = [...document.querySelectorAll("#jobBody tr.main-row")].find(
+          (tr) => tr.dataset.key === expandedGroupKey,
+        );
+        const target = row || document.querySelector(".table-wrap");
+        const offset = document.querySelector(".sticky-summary").offsetHeight + 8;
+        window.scrollTo({
+          top: target.getBoundingClientRect().top + window.scrollY - offset,
+          behavior: "smooth",
+        });
+      }
+
       function toggleGroupExpand(groupKey) {
         if (expandedGroupKey === groupKey) {
           expandedGroupKey = null;
@@ -3450,6 +3621,14 @@
         updateSearchClear();
         updateSearchPlaceholder();
         applyFilters(true);
+        if (expandedGroupKey) {
+          scrollToTable();
+        } else {
+          const row = [...document.querySelectorAll("#jobBody tr.main-row")].find(
+            (tr) => tr.dataset.key === groupKey,
+          );
+          row?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
       }
 
       function setExpandedGroupTab(tab) {
@@ -3593,7 +3772,7 @@
         $("detailClick").textContent = numberFormat(job.click);
         $("detailBlank").textContent = numberFormat(job.blank);
         const totalSheets = getJobSheets(job);
-        $("detailSheets").textContent = numberFormat(totalSheets);
+        $("detailSheets").textContent = formatSheetCount(totalSheets);
         openModal("detailModal");
       }
 
@@ -3626,6 +3805,9 @@
         localStorage.setItem(
           EXPORT_KEY,
           JSON.stringify({
+            date: $("pdfTanggal").value,
+            operator1: $("pdfOperator1").value,
+            operator2: $("pdfOperator2").value,
             machine: $("pdfMachine").value,
             shift: $("pdfShift").value,
             notes: $("pdfNotes").value,
@@ -3633,7 +3815,67 @@
         );
       }
 
-      $("pdfNotes").addEventListener("input", saveExportForm);
+      function updateExportButton() {
+        const date = getDateTimeInput($("pdfTanggal").value, "00:00");
+        $("pdfHari").textContent = date
+        ? date.toLocaleDateString("id-ID", { weekday: "long" }) +
+          ", " +
+          date.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "2-digit" })
+        : "Pilih tanggal";
+        $("pdfCount").textContent = `${$("pdfNotes").value.length}/250`;
+        const op1 = $("pdfOperator1").value.trim();
+        const op2 = $("pdfOperator2").value.trim();
+        const op1Valid = validName(op1);
+        const op2Valid = !op2 || validName(op2);
+
+        $("pdfOperator1").classList.toggle("invalid", op1 !== "" && !op1Valid);
+        $("pdfOperator2").classList.toggle("invalid", !op2Valid);
+
+        $("exportNextBtn").disabled =
+          !date || !op1Valid || !op2Valid || !$("pdfMachine").value || !$("pdfShift").value;
+      }
+
+      function autoCapital(id, pattern) {
+        $(id).addEventListener("input", (event) => {
+          const el = event.target;
+          const { selectionStart, selectionEnd } = el;
+          el.value = el.value.replace(pattern, (m, before, letter) => before + letter.toUpperCase());
+          el.setSelectionRange(selectionStart, selectionEnd);
+        });
+      }
+
+      const validName = (value) => value.replace(/ /g, "").length >= 3;
+
+      ["pdfOperator1", "pdfOperator2"].forEach((id) => {
+        $(id).addEventListener("input", (event) => {
+          const el = event.target;
+          const clean = el.value
+            .replace(/[^\p{L} ]/gu, "")
+            .replace(/^ +/, "")
+            .replace(/ {2,}/g, " ")
+            .split(" ")
+            .slice(0, 2)
+            .join(" ");
+          if (clean !== el.value) el.value = clean;
+        });
+      });
+
+      autoCapital("pdfOperator1", /(^|\s)(\p{Ll})/gu);
+      autoCapital("pdfOperator2", /(^|\s)(\p{Ll})/gu);
+      autoCapital("pdfNotes", /(^\s*|[.!?]\s+|\n\s*)(\p{Ll})/gu);
+      function autoGrow() {
+        const el = $("pdfNotes");
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + 2 + "px";
+      }
+      $("pdfNotes").addEventListener("input", autoGrow);
+
+      ["pdfTanggal", "pdfOperator1", "pdfOperator2", "pdfNotes"].forEach((id) => {
+        $(id).addEventListener("input", () => {
+          saveExportForm();
+          updateExportButton();
+        });
+      });
 
       function printPDF() {
         const jobs = filteredJobs.filter((job) => !job.excluded);
@@ -3647,8 +3889,13 @@
         $("pdfMachine").value = saved.machine || "";
         $("pdfShift").value = saved.shift || "";
         $("pdfNotes").value = saved.notes || "";
+        const firstDate = sortJobsForPrint(jobs).find((job) => job.date)?.date;
+        $("pdfTanggal").value = saved.date || formatDateInput(firstDate || new Date());
+        $("pdfOperator1").value = saved.operator1 || "";
+        $("pdfOperator2").value = saved.operator2 || "";
         exportSelects.forEach((sync) => sync());
         openModal("exportModal");
+        autoGrow();
       }
 
       function closeExportModal() {
@@ -3679,10 +3926,15 @@
         }
 
         closeExportModal();
-        generatePDF(pdfMachine, pdfShift, pdfNotes);
+        const tanggal = $("pdfTanggal").value;
+        const operators = [$("pdfOperator1").value.trim(), $("pdfOperator2").value.trim()]
+          .filter(Boolean)
+          .join(" & ");
+        if (!tanggal || !operators) return;
+        generatePDF(pdfMachine, pdfShift, pdfNotes, tanggal, operators);
       }
 
-      function generatePDF(pdfMachine, pdfShift, pdfNotes) {
+      function generatePDF(pdfMachine, pdfShift, pdfNotes, tanggal, operators) {
         const jobs = filteredJobs.filter((job) => !job.excluded);
 
         if (!jobs.length) {
@@ -3699,20 +3951,13 @@
           if (printed) return;
           printed = true;
           hideLoading();
+          const originalTitle = document.title;
+          document.title = fileName;
+          frame.contentWindow.onafterprint = () => {
+            setTimeout(() => (document.title = originalTitle), 1000);
+          };
           frame.contentWindow.focus();
           frame.contentWindow.print();
-        };
-        const pdfDate = (job) => {
-          const date = job.printedDate || job.date;
-          if (!date || isNaN(date.getTime())) {
-            return escapeHTML(job.dateText || "-");
-          }
-          const day = String(date.getDate()).padStart(2, "0");
-          const month = String(date.getMonth() + 1).padStart(2, "0");
-          const year = date.getFullYear();
-          const hour = String(date.getHours()).padStart(2, "0");
-          const minute = String(date.getMinutes()).padStart(2, "0");
-          return `${day}/${month}/${year} ${hour}:${minute}`;
         };
 
         const printDates = jobs
@@ -3775,9 +4020,19 @@
           }
           return result;
         };
-        const paperTypes = [...new Set(jobs.map((job) => job.paperType || "Tidak diketahui"))].sort(
-          (a, b) => a.localeCompare(b, "id"),
+        const unknown = "Tidak diketahui";
+        const rank = (p) => (p === unknown ? 2 : p === "BWS" ? 1 : 0);
+
+        const paperTypes = [...new Set(jobs.map((job) => job.paperType || unknown))].sort(
+          (a, b) => rank(a) - rank(b) || a.localeCompare(b, "id", { numeric: true }),
         );
+
+        const shortPaper = (name) =>
+          name
+            .replace("Longsheet", "LS")
+            .replace("Transparan", "Trans")
+            .replace("Jasmine", "Jsm")
+            .replace(/(HVS|BP|IV|AP|MP)(\d+)/g, "$1 $2");
         const paperUsage = new Map();
         jobs.forEach((job) => {
           const paper = job.paperType || "Tidak diketahui";
@@ -3795,7 +4050,7 @@
               (paper) =>
                 `
           <tr>
-            <td>${escapeHTML(paper)}</td>
+            <td>${escapeHTML(shortPaper(paper))}</td>
             <td>${formatSheetCount(paperUsage.get(paper) || 0)}</td>
           </tr>
           `,
@@ -3814,7 +4069,7 @@
         const mainHeader = paperTypes
           .map(
             (paper) => `
-          <th>${escapeHTML(paper)}</th>
+          <th>${escapeHTML(shortPaper(paper))}</th>
           `,
           )
           .join("");
@@ -3902,20 +4157,27 @@
           "Koolina 2": "#a9ccff",  
         };
         const headerColor = machineColors[pdfMachine] || "#d0d5dd";
-        const workDate = printDates[0];
-        const pdfDay = workDate ? workDate.toLocaleDateString("id-ID", { weekday: "long" }) : "-";
-        const pdfFullDate = workDate
-          ? workDate.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
-          : "-";
-        const machineChecks = ["Iridesse", "Koolina 1", "Koolina 2"]
-          .map((m) => `<span>${m} <b>${m === pdfMachine ? "☑" : "☐"}</b></span>`)
-          .join("");
+        const workDate = getDateTimeInput(tanggal, "00:00");
+        const pdfDay = workDate.toLocaleDateString("id-ID", { weekday: "long" });
+        const pdfFullDate = workDate.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+        
+        const fileDate = workDate.toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        const fileName = `Laporan JobLog_${fileDate}_Shift ${pdfShift}_${pdfMachine}_${operators}`
+          .replace(/[\\/:*?"<>|]/g, "-");
         const printHTML = `
           <!DOCTYPE html>
           <html lang="id">
             <head>
               <meta charset="UTF-8">
-              <title>JOB LOG</title>
+              <title>${escapeHTML(fileName)}</title>
               <style>
                 @page {
                   size: A4 landscape;
@@ -4016,7 +4278,13 @@
                 .total-row td {
                   font-weight: 700;
                   height: 22px;
-                }              .paper-section-wrapper {                display: table;                width: 72%;                margin-bottom: 19px;                break-inside: avoid !important;                page-break-inside: avoid !important;                -webkit-column-break-inside: avoid;              }              .section-title {                display: table-caption;                caption-side: top;                text-align: left;                margin: 0;                padding: 0 0 4px 2px;                font-size: 9px;                font-weight: 700;                break-after: avoid !important;                page-break-after: avoid !important;              }              .paper-section {                display: grid;                grid-template-columns: 1fr;                gap: 7%;                width: 72%;                margin-bottom: 19px;              }              .paper-section.two-columns {                grid-template-columns: 1fr 1fr;              }
+                }              .paper-section-wrapper {                display: table;                width: 72%;                margin-bottom: 19px;                break-inside: avoid !important;                page-break-inside: avoid !important;                -webkit-column-break-inside: avoid;              }              .section-title {                display: table-caption;                caption-side: top;                text-align: left;                margin: 0;                padding: 0 0 4px 2px;                font-size: 9px;                font-weight: 700;                break-after: avoid !important;                page-break-after: avoid !important;              }              .paper-section {
+                  display: grid;
+                  grid-template-columns: 1fr;
+                  gap: 7%;
+                  width: 100%;
+                  margin-bottom: 19px;
+                }              .paper-section.two-columns {                grid-template-columns: 1fr 1fr;              }
                 .paper-table th,
                 .paper-table td {
                   height: 19px;
@@ -4093,38 +4361,38 @@
                   }
                 }
                   .rpt-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-bottom: 8px;
-  border-bottom: 5px solid ${headerColor};
-}
-.rpt-head h1 { margin: 0; font-size: 26px; letter-spacing: 2px; }
-.rpt-head p { margin: 2px 0 0; font-size: 11px; color: #555; }
-.rpt-machine { text-align: right; }
-.rpt-machine strong { display: block; font-size: 20px; }
-.rpt-machine span { font-size: 12px; }
-.rpt-summary {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  margin: 10px 0;
-  border: 1px solid #aab2bd;
-  border-radius: 6px;
-}
-.rpt-summary div { padding: 7px 12px; font-size: 9px; color: #555; }
-.rpt-summary div + div { border-left: 1px solid #aab2bd; }
-.rpt-summary b { display: block; margin-top: 3px; font-size: 15px; color: #000; }
-.rpt-notes {
-  margin-bottom: 14px;
-  padding: 7px 12px;
-  background: #f4f5f7;
-  border-left: 4px solid ${headerColor};
-  font-size: 10px;
-  white-space: pre-wrap;
-}
-th, td { border-color: #8d96a3; }
-tbody tr:nth-child(even) td { background: #f6f7f9; }
-.total-row td, tbody tr.total-row td { background: ${headerColor}; }
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: flex-end;
+                  padding-bottom: 8px;
+                  border-bottom: 5px solid ${headerColor};
+                }
+                .rpt-head h1 { margin: 0; font-size: 26px; letter-spacing: 2px; }
+                .rpt-head p { margin: 2px 0 0; font-size: 11px; color: #555; }
+                .rpt-machine { text-align: right; }
+                .rpt-machine strong { display: block; font-size: 20px; }
+                .rpt-machine span { font-size: 12px; }
+                .rpt-summary {
+                  display: grid;
+                  grid-template-columns: 1.4fr 1.4fr 1fr 1fr 1fr;
+                  margin: 10px 0;
+                  border: 1px solid #aab2bd;
+                  border-radius: 6px;
+                }
+                .rpt-summary div { padding: 7px 12px; font-size: 9px; color: #555; }
+                .rpt-summary div + div { border-left: 1px solid #aab2bd; }
+                .rpt-summary b { display: block; margin-top: 3px; font-size: 15px; color: #000; }
+                .rpt-notes {
+                  margin-bottom: 14px;
+                  padding: 7px 12px;
+                  background: #f4f5f7;
+                  border-left: 4px solid ${headerColor};
+                  font-size: 10px;
+                  white-space: pre-wrap;
+                }
+                th, td { border-color: #8d96a3; }
+                tbody tr:nth-child(even) td { background: #f6f7f9; }
+                .total-row td, tbody tr.total-row td { background: ${headerColor}; }
               </style>
             </head>
             <body>
@@ -4140,6 +4408,7 @@ tbody tr:nth-child(even) td { background: #f6f7f9; }
           </div>
           <div class="rpt-summary">
             <div>Hari, tanggal<b>${pdfDay}, ${pdfFullDate}</b></div>
+            <div>Operator<b>${escapeHTML(operators)}</b></div>
             <div>Waktu kerja<b>${pdfWorkTime}</b></div>
             <div>Total klik<b>${numberFormat(totalKlik)}</b></div>
             <div>Total blank page<b>${numberFormat(totalBlank)}</b></div>
@@ -4265,6 +4534,7 @@ tbody tr:nth-child(even) td { background: #f6f7f9; }
         if ($("fileInfo")) {
           $("fileInfo").classList.remove("show");
         }
+        updateSearchClear();
         resetSorting();
         renderTable();
       }
@@ -4452,7 +4722,7 @@ tbody tr:nth-child(even) td { background: #f6f7f9; }
         const sync = () => {
           wrap.classList.remove("open");
           wrap.classList.toggle("empty", !select.value);
-          $("exportNextBtn").disabled = !$("pdfMachine").value || !$("pdfShift").value;
+          updateExportButton();
           trigger.textContent = select.options[select.selectedIndex].text;
           [...menu.children].forEach((item) =>
             item.classList.toggle("active", item.dataset.value === select.value),
@@ -4485,13 +4755,18 @@ tbody tr:nth-child(even) td { background: #f6f7f9; }
         sync();
         return sync;
       });
-      $("footerYear").textContent = new Date().getFullYear();
+
       document.querySelectorAll('input[type="date"], input[type="time"]').forEach((input) => {
         input.addEventListener("click", () => {
           try {
             input.showPicker();
           } catch (error) {}
         });
+      });
+
+      document.querySelectorAll('input[type="date"], input[type="time"]').forEach((input) => {
+        const label = document.querySelector(`label[for="${input.id}"]`);
+        label?.addEventListener("click", (event) => event.preventDefault());
       });
     </script>
   </body>

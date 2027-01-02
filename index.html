@@ -3686,19 +3686,18 @@
       }
 
       function formatCustomerName(name) {
-        const abbreviations = ['KALIBRASI', 'CMYK', 'RGB', 'PT', 'CV', 'TBK', 'PCJ'];
-        return String(name || '')
+        return String(name || "")
           .trim()
           .split(/\s+/)
           .slice(0, 3)
-          .map(word => {
-            const upper = word.toUpperCase();
-            if (abbreviations.includes(upper)) {
-              return upper;
+          .map((word) => {
+            const letters = word.replace(/[^\p{L}]/gu, "").length;
+            if (letters <= 3 || word === "CMYK" || word === "KALIBRASI") {
+              return word.replace(/\p{L}/u, (char) => char.toUpperCase());
             }
-            return word.toLowerCase().replace(/^\p{L}/u, char => char.toUpperCase());
+            return word.toLowerCase().replace(/^\p{L}/u, (char) => char.toUpperCase());
           })
-          .join(' ');
+          .join(" ");
       }
 
       function renderTable() {
@@ -4285,7 +4284,7 @@
           el.setSelectionRange(selectionStart, selectionEnd);
         });
       }
-      const validName = (value) => value.replace(/ /g, "").length >= 3;
+      const validName = (value) => value.trim().split(/\s+/).every((word) => word.length >= 3);
       ["pdfOperator1", "pdfOperator2"].forEach((id) => {
         $(id).addEventListener("input", (event) => {
           const el = event.target;
@@ -4296,11 +4295,23 @@
             .split(" ")
             .slice(0, 2)
             .join(" ");
-          if (clean !== el.value) el.value = clean;
+          const result = clean.toLowerCase().replace(/(^| )\p{L}/gu, (m) => m.toUpperCase());
+          if (result !== el.value) {
+            const pos = el.selectionStart - (el.value.length - result.length);
+            el.value = result;
+            el.setSelectionRange(pos, pos);
+          }
         });
       });
-      autoCapital("pdfOperator1", /(^|\s)(\p{Ll})/gu);
-      autoCapital("pdfOperator2", /(^|\s)(\p{Ll})/gu);
+      $("pdfNotes").addEventListener("input", (event) => {
+        const el = event.target;
+        const blocked = /[^\p{L}\p{N} .,:()\/\-!?%+&\n]/gu;
+        const clean = el.value.replace(blocked, "");
+        if (clean === el.value) return;
+        const pos = el.value.slice(0, el.selectionStart).replace(blocked, "").length;
+        el.value = clean;
+        el.setSelectionRange(pos, pos);
+      });
       autoCapital("pdfNotes", /(^\s*|[.!?]\s+|\n\s*)(\p{Ll})/gu);
 
       function autoGrow() {
@@ -4436,25 +4447,6 @@
           .sort((a, b) => {
             return (a.startDate?.getTime() || 0) - (b.startDate?.getTime() || 0);
           });
-        const formatCustomerName = (value) => {
-          const abbreviations = ['KALIBRASI', 'CMYK', 'RGB', 'PT', 'CV', 'TBK', 'PCJ'];
-          let words = String(value || "-")
-            .trim()
-            .split(/\s+/)
-            .slice(0, 3)
-            .map(word => {
-              const upper = word.toUpperCase();
-              if (abbreviations.includes(upper)) {
-                return upper;
-              }
-              return word.toLowerCase().replace(/^\p{L}/u, char => char.toUpperCase());
-            });
-          let result = words.join(" ");
-          if (result.length > 30) {
-            result = result.slice(0, 30).trim();
-          }
-          return result;
-        };
         const unknown = "Tidak diketahui";
         const rank = (p) => (p === unknown ? 2 : p === "BWS" ? 1 : 0);
         const paperTypes = [...new Set(jobs.map((job) => job.paperType || unknown))].sort(
@@ -4534,7 +4526,7 @@
             <td>${escapeHTML(formatDate(group.startDate))}</td>
             <td>${escapeHTML(group.wo)}</td>
             <td class="customer-cell">
-              ${escapeHTML(formatCustomerName(group.customer))}
+              ${escapeHTML(formatCustomerName(group.customer).slice(0, 30).trim() || "-")}
             </td>
             ${paperCells}
             <td>${numberFormat(group.totalClick)}</td>

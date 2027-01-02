@@ -2471,6 +2471,16 @@
         background: rgba(255, 120, 146, 0.12);
         border-color: var(--red);
       }
+
+      .detail-name {
+        cursor: pointer;
+      }
+
+      .detail-name.copied::after {
+        content: " ✓ Tersalin";
+        color: var(--green);
+        font-weight: 700;
+      }
     </style>
   </head>
 
@@ -2595,7 +2605,7 @@
           <h3>Detail Job</h3>
           <button class="modal-close" onclick="closeDetail()">×</button>
         </div>
-        <div class="detail-name" id="detailName"></div>
+        <div class="detail-name" id="detailName" title="Klik untuk salin"></div>
         <div class="detail-meta">
           <div class="detail-time" id="detailTime">-</div>
           <div class="detail-status-row">
@@ -3556,14 +3566,15 @@
 
       function renderPagination() {
         const container = $("pagination");
-        if (!allJobs.length) {
+        if (!allJobs.length || (expandedGroupKey && expandedGroupTab === "paper")) {
           container.innerHTML = "";
           return;
         }
         const items = getPaginationItems();
         const data = getPageData(items);
         const totalPages = data.totalPages;
-        const sizes = [10, 25, 50, "all"];
+        const sizes = [10, 25, 50, "all"].filter((size) => size === "all" || data.total >= size);
+        const activeSize = sizes.includes(rowsPerPage) ? rowsPerPage : "all";
         const pages = [];
         if (totalPages >= 1) {
           pages.push(1);
@@ -3589,7 +3600,7 @@
                 class="page-size-trigger"
                 onclick="togglePageSizeMenu(this)"
                 >
-                <span>${rowsPerPage === "all" ? "All" : rowsPerPage}</span>
+                <span>${activeSize === "all" ? "All" : activeSize}</span>
                 <svg viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -3781,8 +3792,8 @@
           tr.dataset.key = group.key;
           tr.classList.toggle("excluded", group.activeCount === 0);
           tr.style.cursor = "pointer";
-          tr.title = "Klik untuk melihat daftar file";
           const isExpanded = expandedGroupKey === group.key;
+          tr.title = isExpanded ? "Tutup rincian" : "Lihat rincian";
           if (isExpanded) {
             tr.classList.add("expanded");
           }
@@ -4212,6 +4223,17 @@
         openModal("detailModal");
       }
 
+      $("detailName").addEventListener("click", async () => {
+        const el = $("detailName");
+        try {
+          await navigator.clipboard.writeText(el.textContent);
+          el.classList.add("copied");
+          setTimeout(() => el.classList.remove("copied"), 1500);
+        } catch (error) {
+          showInfo("Nama file tidak bisa disalin.", "Gagal menyalin");
+        }
+      });
+
       function escapeHTML(value) {
         return String(value ?? "").replace(
           /[&<>"']/g,
@@ -4342,6 +4364,7 @@
         $("pdfOperator1").value = saved.operator1 || "";
         $("pdfOperator2").value = saved.operator2 || "";
         exportSelects.forEach((sync) => sync());
+        ["pdfOperator1", "pdfOperator2", "pdfNotes"].forEach((id) => $(id).dispatchEvent(new Event("input")));
         openModal("exportModal");
         autoGrow();
       }

@@ -2712,6 +2712,22 @@
         </div>
       </div>
     </div>
+    <div class="modal-overlay" id="infoModal" onclick="if (event.target === this) closeModal('infoModal')">
+      <div class="modal-box confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="infoTitle">
+        <div class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </div>
+        <h3 id="infoTitle">Tidak ada data</h3>
+        <p id="infoText"></p>
+        <div class="form-actions">
+          <button type="button" class="secondary-btn danger-btn" onclick="closeModal('infoModal')">Oke</button>
+        </div>
+      </div>
+    </div>
     <div class="loading-overlay" id="loadingOverlay">
       <div class="loading-box">
         <div class="spinner"></div>
@@ -2835,11 +2851,18 @@
             !$("importModal").classList.contains("show") &&
             !$("detailModal").classList.contains("show") &&
             !$("exportModal").classList.contains("show") &&
+            !$("infoModal").classList.contains("show") &&
             !$("loadingOverlay").classList.contains("show")
           ) {
             document.body.classList.remove("modal-open");
           }
         }, 250);
+      }
+
+      function showInfo(message, title = "Tidak ada data") {
+        $("infoTitle").textContent = title;
+        $("infoText").textContent = message;
+        openModal("infoModal");
       }
 
       function importCSV() {
@@ -2869,6 +2892,7 @@
           closeDetail();
           closeImport();
           closeExportModal();
+          closeModal("infoModal");
           closeModal("confirmModal");
         }
       });
@@ -2976,7 +3000,11 @@
           /(?<!\d)(\d{6})\s*[-_]\s*(\d{1,4})(?![\dA-Za-z@])|(?<![\d-])(\d{2}-\d{3})(?![\d-])/,
         );
         if (!match) {
-          const fallback = /cmyk/i.test(name) ? "CMYK" : name.split("_")[0].trim();
+          const fallback = /CalibrationChart/i.test(name)
+          ? "KALIBRASI"
+          : /cmyk/i.test(name)
+            ? "Test CMYK"
+            : name.split("_")[0].trim();
           return {
             wo: "-",
             customer: fallback || "Tanpa Nama"
@@ -3174,7 +3202,6 @@
             closeImport();
           } catch (error) {
             $("uploadMessage").textContent = error.message;
-            alert(error.message);
           } finally {
             isReadingCSV = false;
             hideLoading();
@@ -3444,6 +3471,11 @@
         const mainTable = document.querySelector(".table-wrap > table");
         if (mainTable) {
           mainTable.classList.toggle("compact-table", viewMode === "compact");
+          mainTable.style.minWidth = allJobs.length ? "" : "0";
+        }
+        if (!allJobs.length) {
+          $("tableHead").innerHTML = "";
+          return;
         }
         if (viewMode === "compact") {
           $("tableHead").innerHTML = `
@@ -3654,7 +3686,7 @@
       }
 
       function formatCustomerName(name) {
-        const abbreviations = ['PT', 'CV', 'TBK', 'Tbk', 'PCJ'];
+        const abbreviations = ['KALIBRASI', 'CMYK', 'RGB', 'PT', 'CV', 'TBK', 'PCJ'];
         return String(name || '')
           .trim()
           .split(/\s+/)
@@ -4287,7 +4319,7 @@
       function printPDF() {
         const jobs = filteredJobs.filter((job) => !job.excluded);
         if (!jobs.length) {
-          alert("Tidak ada data untuk diekspor.");
+          showInfo("Tidak ada data untuk diekspor.");
           return;
         }
         const saved = JSON.parse(localStorage.getItem(EXPORT_KEY) || "{}");
@@ -4338,10 +4370,7 @@
 
       function generatePDF(pdfMachine, pdfShift, pdfNotes, tanggal, operators) {
         const jobs = filteredJobs.filter((job) => !job.excluded);
-        if (!jobs.length) {
-          alert("Tidak ada data untuk diekspor.");
-          return;
-        }
+        if (!jobs.length) return showInfo("Tidak ada data untuk diekspor.");
         showLoading("Menyiapkan PDF...", "Sedang menyiapkan laporan pekerjaan.");
         const frame = $("printFrame");
         const doc = frame.contentWindow.document;
@@ -4408,7 +4437,7 @@
             return (a.startDate?.getTime() || 0) - (b.startDate?.getTime() || 0);
           });
         const formatCustomerName = (value) => {
-          const abbreviations = ['PT', 'CV', 'TBK', 'Tbk', 'PCJ'];
+          const abbreviations = ['KALIBRASI', 'CMYK', 'RGB', 'PT', 'CV', 'TBK', 'PCJ'];
           let words = String(value || "-")
             .trim()
             .split(/\s+/)
